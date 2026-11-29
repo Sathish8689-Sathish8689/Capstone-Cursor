@@ -1,9 +1,18 @@
 ---
-description: Agentic SDLC pipeline — step order, HITL gates, no silent advance
+description: Agentic SDLC pipeline — orchestrator, step order, HITL gates, no silent advance
 alwaysApply: true
 ---
 
 # Agentic SDLC Pipeline
+
+## Orchestrator
+
+- Prefer `/sdlc-orchestrate` (`status` | `resume` | `next` | `reconcile` | `dry-run`).
+- Skill: `.cursor/skills/00-sdlc-orchestrator/SKILL.md`
+- Agent: `.cursor/agents/00-sdlc-orchestrator.md`
+- Pipeline authority: `.cursor-template/docs/work/active/sdlc-pipeline/PIPELINE_STATE.md`
+- Stale index: `.cursor-template/docs/work/active/sdlc-pipeline/RECONCILE.md`
+- Resume reuses completed deliverables; do not repeat completed phases unless re-opened.
 
 ## Steps (in order)
 
@@ -20,6 +29,7 @@ alwaysApply: true
 
 - Propose → wait for human approval → write only approved paths.
 - Do not advance to step N+1 without explicit human go-ahead.
-- Prefer `/sdlc-0N-*` commands and `.cursor/skills/0N-sdlc-*/SKILL.md`.
+- Validate prerequisites before spawning `/sdlc-0N-*` workers.
+- Prefer `/sdlc-0N-*` commands and `.cursor/skills/0N-sdlc-*/SKILL.md` for step work.
 
 - Commit/push only when the human explicitly requests them.
