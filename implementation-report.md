@@ -52,7 +52,7 @@ Approved baseline docs updated with change history: `architecture.md`, `design-r
 | WU-00 | Plan on disk | Approved baseline | `impl-plan.md` | Present |
 | WU-01 | Compose + monorepo scaffold | **Conditionally approved** | `apps/*`, `docker-compose.yml`, `docker/`, root `package.json` | Local Node OK; Compose stack validation deferred |
 | WU-02 | Schema / migrations / TypeORM | Implemented for SQLite | `packages/database/**`, Nest `DatabaseModule` | Startup migration applied `InitialSchema1732896000000` on `.data/task-management.sqlite` |
-| WU-03 | Auth, sessions, CSRF, rate limits, activity | Implemented | `apps/api/src/auth/**`, `session-activity.middleware.ts` | Live login verified after API restart (smoke account) |
+| WU-03 | Auth, sessions, CSRF, rate limits, activity | Implemented | `apps/api/src/auth/**` (activity bump in `SessionGuard` + `session-activity.ts`; Step 6 CR-01 fix) | Live login verified after API restart (smoke account); activity refresh unit-tested |
 | WU-04 | Password reset + email-change | Implemented | `apps/api/src/auth/**`, `apps/api/src/mail/**` | ConsoleMailer; SMTP verification deferred |
 | WU-05 | Categories CRUD + uniqueness | Implemented | `apps/api/src/categories/**` | API integration suite deferred |
 | WU-06 | Tasks CRUD + versioned actions | Implemented | `apps/api/src/tasks/**` | Live create / scoped delete exercised |

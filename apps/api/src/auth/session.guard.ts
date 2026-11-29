@@ -15,6 +15,7 @@ import { IS_PUBLIC_KEY } from '../common/decorators/public.decorator';
 import { AppException } from '../common/errors/app.exception';
 import { assertDatabaseConfigured } from '../common/database/database.guard';
 import { SESSION_COOKIE, SESSION_INACTIVITY_MS } from './auth.constants';
+import { requestPath, touchSessionActivity } from './session-activity';
 
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -63,6 +64,14 @@ export class SessionGuard implements CanActivate {
       clearSessionCookie(res);
       throw AppException.unauthorized();
     }
+
+    // CR-01 / SEC-01: bump after auth (middleware ran before SessionGuard set req.user)
+    await touchSessionActivity(
+      session,
+      sessionRepo,
+      req.method,
+      requestPath(req),
+    );
 
     const authUser: AuthUser = {
       id: user.id,
