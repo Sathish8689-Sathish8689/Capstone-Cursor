@@ -1,0 +1,29 @@
+{
+  "name": "task-management",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Task Management Application — monorepo (WU-01 scaffold)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @task-management/database && npm run build -w @task-management/domain && npm run build -w @task-management/api -w @task-management/worker -w @task-management/web",
+    "build:database": "npm run build -w @task-management/database",
+    "build:domain": "npm run build -w @task-management/domain",
+    "build:api": "npm run build -w @task-management/api",
+    "build:worker": "npm run build -w @task-management/worker",
+    "build:web": "npm run build -w @task-management/web",
+    "start:api": "npm run start:dev -w @task-management/api",
+    "start:worker": "npm run start:dev -w @task-management/worker",
+    "start:web": "npm run dev -w @task-management/web",
+    "typecheck": "npm run build:database && npm run build:domain && npm run typecheck -w @task-management/database -w @task-management/domain -w @task-management/api -w @task-management/worker -w @task-management/web",
+    "test": "npm run test -w @task-management/domain && npm run test -w @task-management/api",
+    "migration:show": "npm run migration:show -w @task-management/database",
+    "migration:run": "npm run migration:run -w @task-management/database",
+    "migration:revert": "npm run migration:revert -w @task-management/database"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

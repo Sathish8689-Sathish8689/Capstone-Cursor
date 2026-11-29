@@ -1,0 +1,14 @@
+---
+description: Protect approved Step 1–2 baselines from unsolicited edits
+globs: requirements.md,01-requirements.md,architecture.md,02-architecture.md
+alwaysApply: false
+---
+
+# Preserve Approved Baselines
+
+`01-requirements.md` and `02-architecture.md` are **approved** Step 1–2 baselines (formerly `requirements.md` / `architecture.md`).
+
+- Do not edit them unless the human explicitly approves the change and names the file.
+- Prefer additive alignment docs (e.g. design-review notes) over rewriting baselines.
+- Hook gate: writes allowed only when `.cursor/approvals/baseline-write.ok` exists (one-shot).
+- **Dual-name protection:** both old and numbered leaf names remain protected so accidental recreation of `requirements.md` / `architecture.md` stays gated.

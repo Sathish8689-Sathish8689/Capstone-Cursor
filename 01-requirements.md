@@ -5,13 +5,14 @@
 | Project | Task Management Application |
 | Use case | Task Management Application |
 | SDLC phase | Step 1 — Requirements |
-| Status | Approved — conflicts, inferences, and open items reconciled |
+| Status | Approved — conflicts, inferences, and open items reconciled; architecture alignment R13–R14 applied |
 | Approved by | Human reviewer |
 | Initial approval date | 2026-11-29 |
 | Reconciliation approval | R1–R12 with refinements (0% completion when zero active tasks; Monday first day of week; default date format DD/MM/YYYY; password minimum 15 characters) |
-| Source | JIRA user story and acceptance criteria AC-01 through AC-17, refined by human clarifications Q1 through Q52 and resolutions R1–R12 |
+| Architecture alignment | R13–R14 approved 2026-11-29 (auth-only transactional email; user-initiated session activity) |
+| Source | JIRA user story and acceptance criteria AC-01 through AC-17, refined by human clarifications Q1 through Q52 and resolutions R1–R14 |
 
-This document is the approved Step 1 requirements baseline. Conflicts C-1 through C-5, inferences I-1 through I-10, and open items O-01 through O-27 are resolved and absorbed into the requirements below. Section 9 records the reconciliation map.
+This document is the approved Step 1 requirements baseline. Conflicts C-1 through C-5, inferences I-1 through I-10, and open items O-01 through O-27 are resolved and absorbed into the requirements below. Section 9 records the reconciliation map, including architecture-alignment resolutions R13–R14.
 
 ## 1. User story
 
@@ -25,9 +26,9 @@ As a user, I want to create, view, edit, delete, organize, prioritize, schedule,
 | --- | --- |
 | JIRA | Original user story or acceptance criterion |
 | Decision | Human clarification Q1 through Q52 |
-| Resolution | Approved reconciliation R1 through R12 |
+| Resolution | Approved reconciliation R1 through R14 |
 | JIRA + Decision | Original criterion made specific by a clarification |
-| Decision + Resolution | Clarification made specific by R1–R12 |
+| Decision + Resolution | Clarification made specific by R1–R14 |
 
 ## 3. Original acceptance criteria
 
@@ -57,7 +58,7 @@ Appearance, as specified in the JIRA story, offers three mutually exclusive radi
 
 ### 4.1 In scope
 
-The initial release is a responsive web application. An authenticated user manages private tasks, categories, profile, and preferences, including appearance. The approved requirements in sections 5, 6, and 7 define the in-scope behavior.
+The initial release is a responsive web application. An authenticated user manages private tasks, categories, profile, and preferences, including appearance. Auth-only transactional email is in scope for password reset and email-change verification (Resolution R13). The approved requirements in sections 5, 6, and 7 define the in-scope behavior.
 
 ### 4.2 Out of scope for the initial release
 
@@ -67,11 +68,11 @@ The initial release is a responsive web application. An authenticated user manag
 | Attachments | Decision Q52 |
 | Comments | Decision Q52 |
 | External calendar integration | Decision Q52 |
-| External email integration | Decision Q52 |
+| External email integration (other than auth-only transactional email in §4.1) | Decision Q52; Resolution R13 |
 | Native mobile applications | Decision Q47, Q52 |
 | Native desktop applications | Decision Q47, Q52 |
 | Full offline operation | Decision Q40, Q52 |
-| Email notifications | Decision Q50 |
+| Product email notifications (reminders, overdue, marketing, and other non-auth messages) | Decision Q50; Resolution R13 |
 | SMS notifications | Decision Q50 |
 | External push notifications | Decision Q50 |
 | Data export | Decision Q42 |
@@ -88,11 +89,11 @@ The initial release is a responsive web application. An authenticated user manag
 
 | ID | Requirement | Origin |
 | --- | --- | --- |
-| FR-01 | A person can register, sign in, sign out, and reset a password using email and password. Each email address is unique. A password must contain at least 15 characters. | Decision Q31; Resolution R11 |
+| FR-01 | A person can register, sign in, sign out, and reset a password using email and password. Each email address is unique. A password must contain at least 15 characters. Password reset is delivered by auth-only transactional email. | Decision Q31; Resolution R11, R13 |
 | FR-02 | The application has one standard user role. An authenticated user can manage only that user’s tasks, categories, profile, and preferences. | Decision Q8, Q32; JIRA AC-11 |
 | FR-03 | A user may have concurrent sessions on more than one device and can sign out. | Decision Q33 |
-| FR-04 | A session ends after 30 minutes of inactivity. Any authenticated request counts as activity. | Decision Q33; Resolution R11 |
-| FR-05 | The profile contains display name, email address, and an optional profile picture. The user can update the display name and profile picture. An email change requires verification. Profile pictures accept JPG, PNG, or WebP and are at most 2 MB. | JIRA AC-09; Decision Q28; Resolution R11 |
+| FR-04 | A session ends after 30 minutes of inactivity. User-initiated authenticated activity counts as activity. SSE heartbeats, SSE connect or reconnect, and other keep-alive traffic do not count as activity. | Decision Q33; Resolution R11, R14 |
+| FR-05 | The profile contains display name, email address, and an optional profile picture. The user can update the display name and profile picture. An email change requires verification delivered by auth-only transactional email. Profile pictures accept JPG, PNG, or WebP and are at most 2 MB. | JIRA AC-09; Decision Q28; Resolution R11, R13 |
 | FR-06 | The user can request permanent account deletion. The application asks for confirmation and reauthentication with the user’s email and password before deletion. | Decision Q30; Resolution R6 |
 | FR-07 | After that confirmed request, the application immediately deletes the user’s personal data and tasks. | Decision Q30, Q42; Resolution R5 |
 | FR-08 | Application preferences include Appearance, time zone, date format, time format, and reminder notification preferences. Reminder notification preferences may mute reminder-due notifications only. Overdue notifications cannot be muted. | JIRA AC-09; Decision Q29; Resolution R4 |
@@ -174,7 +175,7 @@ The initial release is a responsive web application. An authenticated user manag
 | FR-54 | Error messages are understandable and actionable, and they exclude passwords, tokens, secrets, and other internal technical details. | Decision Q41, Q49 |
 | FR-55 | Validation appears at the field and, where a form has more than one error, in a form-level summary. | Decision Q51 |
 | FR-56 | A title contains 1–200 characters after whitespace is trimmed. A description contains at most 5,000 characters. Status, priority, category ownership, dates, future reminder times, recurrence settings including required due date for recurrence, email format, password minimum length, and appearance value are validated. | Decision Q51; Resolution R2, R11 |
-| FR-57 | In-application notifications are limited to reminder due and overdue. An overdue notification is sent once when a pending task becomes overdue. Reminder notification preferences may mute reminder-due notifications only. Overdue notifications cannot be muted. Email, SMS, and external push notifications are outside this release. | JIRA AC-10; Decision Q50; Resolution R4 |
+| FR-57 | In-application notifications are limited to reminder due and overdue. An overdue notification is sent once when a pending task becomes overdue. Reminder notification preferences may mute reminder-due notifications only. Overdue notifications cannot be muted. Product email, SMS, and external push notifications are outside this release. Auth-only transactional email for password reset and email-change verification remains in scope per §4.1 and Resolution R13. | JIRA AC-10; Decision Q50; Resolution R4, R13 |
 | FR-58 | While connected, the same account shows the same tasks, profile, and saved preferences on supported devices. A change becomes visible within five seconds under normal network conditions. | JIRA AC-11; Decision Q38 |
 | FR-59 | Conflicting updates are detected by version. The application informs the user, retrieves the latest saved version, and lets the user review and retry. It does not silently overwrite the conflicting update. | Decision Q39 |
 | FR-60 | When the network is unavailable, the application shows a message. Full offline operation is outside this release. | Decision Q40 |
@@ -193,7 +194,7 @@ The initial release is a responsive web application. An authenticated user manag
 | NFR-06 | Loading the task list, searching, and saving complete within two seconds under normal network conditions at the supported workload of at least 1,000 tasks per user. Normal network means typical broadband latency under that workload. Exact measurement method is left to architecture. | Decision Q45; Resolution R12 |
 | NFR-07 | A theme change is visually applied within 200 milliseconds. | JIRA AC-13; Decision Q45 |
 | NFR-08 | A connected change is visible on the user’s other devices within five seconds under normal network conditions as defined in NFR-06. | Decision Q38; Resolution R12 |
-| NFR-09 | An inactive session expires after 30 minutes. Any authenticated request counts as activity. | Decision Q33; Resolution R11 |
+| NFR-09 | An inactive session expires after 30 minutes. User-initiated authenticated activity counts as activity. SSE heartbeats, SSE connect or reconnect, and other keep-alive traffic do not count as activity. | Decision Q33; Resolution R11, R14 |
 | NFR-10 | Styling, readability, contrast, and accessibility remain consistent in System Default, Light, and Dark. | JIRA AC-16 |
 
 ## 7. Approved business rules
@@ -272,7 +273,9 @@ All 17 JIRA acceptance criteria are covered, consistent with clarifications Q1�
 | O-04, O-05, O-06, O-07 | R9 — Sort orders, undated last, due-date filters, archive view search/filter/sort | FR-44, FR-45, FR-51, BR-15 |
 | O-08, O-10, O-11, O-12, O-20, O-25, O-26 | R10 — Category rules; recurrence details; reminder copy/after-due; Monday week start; subtask/checklist limits; calendar pre-fill | FR-20, FR-30, FR-31, FR-35, FR-39, FR-40, FR-47, FR-48, BR-24 |
 | O-14 | R8 — Delete this occurrence or this and future | FR-24 |
-| O-18, O-19, O-21, O-23, O-24 | R11 — Defaults DD/MM/YYYY and 12-hour; unique email; password ≥15; activity = authenticated request; JPG/PNG/WebP ≤2 MB | FR-01, FR-04, FR-05, FR-09, FR-10, NFR-02, NFR-09, BR-25 |
+| O-18, O-19, O-21, O-23, O-24 | R11 — Defaults DD/MM/YYYY and 12-hour; unique email; password ≥15; activity baseline; JPG/PNG/WebP ≤2 MB | FR-01, FR-04, FR-05, FR-09, FR-10, NFR-02, NFR-09, BR-25 |
 | O-27 | R12 — Last two major browser versions; normal network under ≤1,000-task workload; measurement method → architecture | FR-61, NFR-06, NFR-08 |
+| Architecture alignment — email delivery for reset and email-change | R13 — Auth-only transactional email in scope; product email notifications remain out of scope | §4.1, §4.2, FR-01, FR-05, FR-57 |
+| Architecture alignment — session activity | R14 — User-initiated authenticated activity only; SSE/keep-alive excluded | FR-04, NFR-09 |
 
-No open conflicts, inferences, or open items remain for Step 1.
+No open conflicts, inferences, or open items remain for Step 1. R13–R14 align requirements with the approved architecture baseline.
