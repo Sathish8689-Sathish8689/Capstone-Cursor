@@ -1,0 +1,25 @@
+---
+description: Agentic SDLC pipeline — step order, HITL gates, no silent advance
+alwaysApply: true
+---
+
+# Agentic SDLC Pipeline
+
+## Steps (in order)
+
+1. Requirements → `requirements.md`
+2. Architecture → `architecture.md`
+3. Design Review → `design-review.md`
+4. Implementation Planning → `impl-plan.md`
+5. Implementation → code
+6. Review → `review.md`
+7. Verify → `verify-report.md`
+8. PR Using Agentic SDLC → PR
+
+## Gates
+
+- Propose → wait for human approval → write only approved paths.
+- Do not advance to step N+1 without explicit human go-ahead.
+- Prefer `/sdlc-0N-*` commands and `.cursor/skills/0N-sdlc-*/SKILL.md`.
+
+- Commit/push only when the human explicitly requests them.

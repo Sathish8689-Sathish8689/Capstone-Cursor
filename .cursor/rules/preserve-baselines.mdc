@@ -1,0 +1,13 @@
+---
+description: Protect approved Step 1–2 baselines from unsolicited edits
+globs: requirements.md,architecture.md
+alwaysApply: false
+---
+
+# Preserve Approved Baselines
+
+`requirements.md` and `architecture.md` are **approved** Step 1–2 baselines.
+
+- Do not edit them unless the human explicitly approves the change and names the file.
+- Prefer additive alignment docs (e.g. design-review notes) over rewriting baselines.
+- Hook gate: writes allowed only when `.cursor/approvals/baseline-write.ok` exists (one-shot).
