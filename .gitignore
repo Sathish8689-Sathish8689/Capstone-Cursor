@@ -54,3 +54,15 @@ temp/
 # MinIO / local data volumes (if bind-mounted)
 .data/
 docker-data/
+
+# SQLite database files (any location; WAL companions)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Local object/profile uploads (Path-1 disk adapter)
+uploads/
+**/uploads/
+storage/local/
+**/storage/local/

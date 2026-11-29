@@ -1,6 +1,6 @@
 # Task Management Application
 
-Agentic SDLC Capstone — React/Vite SPA, NestJS API + worker, PostgreSQL, MinIO, Docker Compose.
+Agentic SDLC Capstone — React/Vite SPA, NestJS API + worker, SQLite (`node:sqlite`). MinIO and Docker Compose are optional and are not required to run locally.
 
 Approved baselines (do not rewrite without explicit approval): `requirements.md`, `architecture.md`, `design-review.md`, `impl-plan.md`.
 
@@ -8,17 +8,15 @@ Approved baselines (do not rewrite without explicit approval): `requirements.md`
 
 | Tool | Notes |
 | --- | --- |
-| Node.js ≥ 20 | Local builds, unit tests, health checks |
+| Node.js ≥ 22.13 | Built-in `node:sqlite`. No extra database install |
 | npm ≥ 10 | Workspaces |
-| Docker Desktop / Compose | Full stack — optional; deferred under Path-1 |
-| PostgreSQL 16 | Required for migrations and DB-backed API/worker routes |
 
 ## Secrets
 
 1. Copy `.env.example` → `.env` and replace placeholder secrets.
 2. `.env`, `*.pem`, `*.key`, and `secrets/` are gitignored — never commit them.
 
-## Local (without Compose / without Postgres)
+## Local
 
 ```powershell
 npm install
@@ -26,23 +24,23 @@ npm run typecheck
 npm run build
 npm test
 npm run start:api
-# other terminal:
-curl http://localhost:3000/api/health
+npm run start:worker
+npm run start:web
 ```
 
-Health response includes `"database":"not_configured"` when `DATABASE_URL` is unset.
+The API creates `.data/task-management.sqlite` at the repository root on startup and applies migrations before it serves traffic. The worker uses the same file. Override the file with `SQLITE_PATH` (relative paths are resolved from the repository root).
 
-DB-backed routes return **503** `{ "code": "DATABASE_UNAVAILABLE" }` until `DATABASE_URL` is set.
+Health: `http://localhost:3000/api/health` reports `"database":"configured"` after startup.
 
-SPA: `npm run start:web` (Vite proxies `/api` and `/sse` to the API).
+SPA: `http://localhost:5173` (Vite proxies `/api` and `/sse` to the API).
 
-Worker: `npm run start:worker` (15s tick; console-only when no DB).
+Worker: `npm run start:worker` (15s tick against the same SQLite file).
 
 ## Packages
 
 | Package | Role |
 | --- | --- |
-| `packages/database` | TypeORM entities + migrations (WU-02) |
+| `packages/database` | TypeORM entities, SQLite migrations, `node:sqlite` driver |
 | `packages/domain` | Pure helpers: overdue cutoff, recurrence/skip, filters, dashboard, activity taxonomy |
 | `apps/api` | NestJS N-layered API (WU-03–15) |
 | `apps/worker` | Materialize + reminder/overdue jobs (WU-09, WU-14) |
@@ -52,7 +50,7 @@ Worker: `npm run start:worker` (15s tick; console-only when no DB).
 
 | Concern | Status | Doc |
 | --- | --- | --- |
-| PostgreSQL migrate/run | Deferred (no local Postgres) | this README + WU-02 notes |
+| SQLite migrate/run | Automatic at API and worker startup | this README |
 | SMTP | ConsoleMailer only | `docs/deferred-runtime-tests.md` |
 | MinIO | `LocalStorageAdapter` → `.data/uploads` | `docs/deferred-runtime-tests.md` |
 | SSE live harness | Code present; live multi-client deferred | `docs/deferred-runtime-tests.md` |
@@ -61,10 +59,9 @@ Worker: `npm run start:worker` (15s tick; console-only when no DB).
 
 ## WU-02 — Schema / TypeORM
 
-Shared package: `packages/database`. `synchronize` is **off**; use migrations when Postgres is available:
+Shared package: `packages/database`. `synchronize` is **off**. Startup runs migrations against SQLite. Manual run:
 
 ```powershell
-$env:DATABASE_URL = "postgresql://taskapp:change-me-postgres@127.0.0.1:5432/task_management"
 npm run build:database
 npm run migration:run
 ```
@@ -92,7 +89,7 @@ Compose validation may be deferred independently.
 | Unit | Status |
 | --- | --- |
 | WU-01 Compose + monorepo scaffold | Conditionally approved (local OK; Compose deferred) |
-| WU-02 Schema/migrations + TypeORM wiring | **Conditionally approved** (migrate deferred — no Postgres) |
+| WU-02 Schema/migrations + TypeORM wiring | SQLite file + automatic migrations |
 | WU-03 Auth / sessions / CSRF / rate limits | Implemented (integration deferred) |
 | WU-04 Password reset / email-change + ConsoleMailer | Implemented (SMTP deferred) |
 | WU-05 Categories CRUD | Implemented |

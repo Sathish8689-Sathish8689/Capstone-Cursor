@@ -27,6 +27,23 @@ export function occurrenceKeyFromDueDate(dueDate: string): string {
   return dueDate;
 }
 
+/**
+ * Normalize TypeORM/SQLite date values to YYYY-MM-DD civil strings.
+ * Date instances are read as UTC calendar days (driver stores civil dates at UTC midnight).
+ */
+export function toCivilDateString(
+  value: string | Date | null | undefined,
+): string | null {
+  if (value == null) return null;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    return value.toISOString().slice(0, 10);
+  }
+  const raw = String(value).trim();
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw);
+  return match ? match[1]! : null;
+}
+
 export function dayBefore(civilDate: string): string {
   const [y, m, d] = civilDate.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
@@ -192,4 +209,102 @@ export function weekdaysFromCodes(codes: WeekdayCode[] | null | undefined): numb
 export function weekdaysToCodes(ords: number[] | null | undefined): WeekdayCode[] | null {
   if (!ords || ords.length === 0) return null;
   return ords.map((o) => ORDINAL_TO_WEEKDAY[o]).filter(Boolean);
+}
+
+/** FR-41: selected occurrence and all later due dates are in scope. */
+export function isFutureOrSelectedOccurrence(
+  occurrenceDueDate: string | Date | null,
+  selectedDueDate: string | Date | null,
+): boolean {
+  const occurrence = toCivilDateString(occurrenceDueDate) ?? '';
+  const selected = toCivilDateString(selectedDueDate) ?? '';
+  return occurrence >= selected;
+}
+
+/**
+ * FR-41 this-and-future: apply edited content to selected + future rows.
+ * Non-selected future rows keep their own due date / occurrence key, including
+ * previously modified individual occurrences (no exception carve-out).
+ */
+export function resolveThisAndFutureDueIdentity(input: {
+  isSelectedOccurrence: boolean;
+  editedDueDate: string | null;
+  existingDueDate: string | null;
+  existingOccurrenceKey: string | null;
+}): { dueDate: string | null; occurrenceKey: string | null } {
+  if (input.isSelectedOccurrence) {
+    return {
+      dueDate: input.editedDueDate,
+      occurrenceKey: input.editedDueDate,
+    };
+  }
+  return {
+    dueDate: input.existingDueDate,
+    occurrenceKey: input.existingOccurrenceKey ?? input.existingDueDate,
+  };
+}
+
+export type ThisAndFutureDeletePlan = {
+  /** Inclusive end date for remaining earlier occurrences (day before selected). */
+  recurrenceEndDateForRemaining: string;
+  /** Occurrence keys that already exist and must be hard-deleted. */
+  occurrenceKeysToDelete: string[];
+  /**
+   * Skip-registry keys so the worker cannot rematerialize deleted or truncated
+   * dates (selected through the previous inclusive end, when known).
+   */
+  skipOccurrenceKeys: string[];
+};
+
+function civilDateRangeInclusive(from: string, through: string): string[] {
+  if (through < from) return [];
+  const out: string[] = [];
+  let cursor = from;
+  // Guard against runaway ranges (e.g. bad data).
+  for (let i = 0; i < 3700; i++) {
+    out.push(cursor);
+    if (cursor === through) break;
+    cursor = addCivilDays(cursor, 1);
+  }
+  return out;
+}
+
+/**
+ * FR-24 / DR-03: delete selected occurrence and all later ones.
+ * Remaining earlier occurrences get an inclusive recurrence end on the day before.
+ */
+export function planThisAndFutureDelete(input: {
+  selectedDueDate: string | Date;
+  existingOccurrenceKeys: Array<string | Date | null | undefined>;
+  previousRecurrenceEndDate: string | Date | null;
+}): ThisAndFutureDeletePlan {
+  const selectedDueDate = toCivilDateString(input.selectedDueDate);
+  if (!selectedDueDate) {
+    throw new Error('selectedDueDate is required for this-and-future delete');
+  }
+  const keys = input.existingOccurrenceKeys
+    .map((key) => toCivilDateString(key))
+    .filter((key): key is string => !!key);
+  const previousEnd = toCivilDateString(input.previousRecurrenceEndDate);
+
+  const recurrenceEndDateForRemaining = dayBefore(selectedDueDate);
+  const occurrenceKeysToDelete = keys.filter((key) => key >= selectedDueDate);
+
+  const skipThrough =
+    previousEnd && previousEnd >= selectedDueDate
+      ? previousEnd
+      : occurrenceKeysToDelete.slice().sort().at(-1) ?? selectedDueDate;
+
+  const skipOccurrenceKeys = [
+    ...new Set([
+      ...occurrenceKeysToDelete,
+      ...civilDateRangeInclusive(selectedDueDate, skipThrough),
+    ]),
+  ].sort();
+
+  return {
+    recurrenceEndDateForRemaining,
+    occurrenceKeysToDelete,
+    skipOccurrenceKeys,
+  };
 }

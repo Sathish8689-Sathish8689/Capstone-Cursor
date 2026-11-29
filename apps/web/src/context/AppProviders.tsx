@@ -48,6 +48,10 @@ interface ConflictState {
 interface SyncState {
   sseConnected: boolean;
   refreshKey: number;
+  unreadNotificationCount: number;
+  setUnreadNotificationCount: (count: number) => void;
+  notificationFlash: string | null;
+  clearNotificationFlash: () => void;
   requestFullRefresh: () => void;
 }
 
@@ -108,7 +112,13 @@ export function AppProviders({ children }: { children: ReactNode }): React.React
   const [conflictError, setConflictError] = useState<ApiError | null>(null);
   const [sseConnected, setSseConnected] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [notificationFlash, setNotificationFlash] = useState<string | null>(null);
   const sseRef = useRef<SseClient | null>(null);
+
+  const clearNotificationFlash = useCallback(() => {
+    setNotificationFlash(null);
+  }, []);
 
   const appearance: Appearance =
     preferences?.appearance ?? loadStoredAppearance() ?? 'system';
@@ -116,6 +126,8 @@ export function AppProviders({ children }: { children: ReactNode }): React.React
   const clearSession = useCallback(() => {
     setUser(null);
     setPreferences(null);
+    setUnreadNotificationCount(0);
+    setNotificationFlash(null);
     setCsrfToken(null);
     sseRef.current?.stop();
     sseRef.current = null;
@@ -240,14 +252,30 @@ export function AppProviders({ children }: { children: ReactNode }): React.React
             /* ignore */
           }
         }
+        if (ev.type === 'notification.created') {
+          try {
+            const payload = JSON.parse(String(ev.data)) as {
+              title?: string;
+              type?: string;
+            };
+            setNotificationFlash(
+              payload.title ??
+                (payload.type === 'overdue' ? 'Task overdue' : 'Reminder due'),
+            );
+          } catch {
+            setNotificationFlash('Reminder due');
+          }
+          setUnreadNotificationCount((count) => count + 1);
+          setRefreshKey((k) => k + 1);
+          return;
+        }
         if (
           ev.type === 'task.created' ||
           ev.type === 'task.updated' ||
           ev.type === 'task.deleted' ||
           ev.type === 'category.created' ||
           ev.type === 'category.updated' ||
-          ev.type === 'category.deleted' ||
-          ev.type === 'notification.created'
+          ev.type === 'category.deleted'
         ) {
           setRefreshKey((k) => k + 1);
         }
@@ -303,9 +331,20 @@ export function AppProviders({ children }: { children: ReactNode }): React.React
     () => ({
       sseConnected,
       refreshKey,
+      unreadNotificationCount,
+      setUnreadNotificationCount,
+      notificationFlash,
+      clearNotificationFlash,
       requestFullRefresh,
     }),
-    [sseConnected, refreshKey, requestFullRefresh],
+    [
+      sseConnected,
+      refreshKey,
+      unreadNotificationCount,
+      notificationFlash,
+      clearNotificationFlash,
+      requestFullRefresh,
+    ],
   );
 
   return (

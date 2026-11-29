@@ -137,7 +137,6 @@ export function TaskDetailPage(): React.ReactElement {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [completeWarn, setCompleteWarn] = useState(false);
-  const [deleteScope, setDeleteScope] = useState<DeleteScope>('this');
 
   const load = useCallback(async (): Promise<void> => {
     if (isNew || !id) return;
@@ -225,14 +224,26 @@ export function TaskDetailPage(): React.ReactElement {
     }
   };
 
-  const onDelete = async (): Promise<void> => {
+  const onDelete = async (scope?: DeleteScope): Promise<void> => {
     if (!id || isNew) return;
-    if (!window.confirm('Delete this task?')) return;
+    if (form.recurring && !scope) {
+      setError('Choose Delete this occurrence or Delete this and future.');
+      return;
+    }
+    const confirmed = window.confirm(
+      scope === 'this_and_future'
+        ? 'Delete this occurrence and all future occurrences in the series?'
+        : scope === 'this'
+          ? 'Delete only this occurrence?'
+          : 'Delete this task?',
+    );
+    if (!confirmed) return;
     setBusy(true);
+    setError(null);
     try {
       await tasksApi.deleteTask(id, {
         version: form.version,
-        deleteScope: form.recurring ? deleteScope : undefined,
+        deleteScope: form.recurring ? scope : undefined,
       });
       navigate('/tasks', { replace: true });
     } catch (err) {
@@ -600,28 +611,38 @@ export function TaskDetailPage(): React.ReactElement {
               >
                 Mark complete
               </button>
-              <button
-                type="button"
-                className="btn btn--danger"
-                disabled={busy}
-                onClick={() => void onDelete()}
-              >
-                Delete
-              </button>
+              {form.recurring ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn--danger"
+                    disabled={busy}
+                    onClick={() => void onDelete('this')}
+                  >
+                    Delete this occurrence
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--danger"
+                    disabled={busy}
+                    onClick={() => void onDelete('this_and_future')}
+                  >
+                    Delete this and future
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn--danger"
+                  disabled={busy}
+                  onClick={() => void onDelete()}
+                >
+                  Delete
+                </button>
+              )}
             </>
           ) : null}
         </div>
-        {!isNew && form.recurring ? (
-          <SelectField
-            label="Delete scope"
-            name="deleteScope"
-            value={deleteScope}
-            onChange={(ev) => setDeleteScope(ev.target.value as DeleteScope)}
-          >
-            <option value="this">This occurrence</option>
-            <option value="this_and_future">This and future</option>
-          </SelectField>
-        ) : null}
       </form>
     </div>
   );

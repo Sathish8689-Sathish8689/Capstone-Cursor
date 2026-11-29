@@ -282,3 +282,12 @@ AC mapping remains as in requirements §8 and architecture §13.4. No AC is unco
 | Resolve DR-01–DR-08 in Step 4 before Step 5 | Required |
 | Start Step 4 | Blocked until human instructs |
 | Commit / push | Not performed |
+
+---
+
+## 14. Change history
+
+| Date | Change | Approval |
+| --- | --- | --- |
+| 2026-11-29 | Conditional Pass against the PostgreSQL architecture. Findings DR-01–DR-25 recorded. Baselines were not rewritten by this review. | Human approval recorded in §13 |
+| 2026-11-29 | Approved architecture change AD-16 replaces PostgreSQL with SQLite (`node:sqlite`). DR-17's trigram recommendation cannot be implemented in SQLite; search semantics stay in the application read model, with SQLite indexes for owner, archive, due date, status, priority, and category. DR-18 case-insensitive category uniqueness is an expression unique index on `LOWER(name)`. No functional requirement or security control is removed. | Human approved the persistence switch and the update of this design artifact |

@@ -29,7 +29,7 @@ export class SubtaskEntity {
   @Column({ type: 'boolean', default: false })
   completed!: boolean;
 
-  @Column({ name: 'due_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'due_at', type: 'datetime', nullable: true })
   dueAt!: Date | null;
 
   @Column({ name: 'sort_order', type: 'int', default: 0 })

@@ -6,7 +6,11 @@ import {
   OnModuleInit,
   Optional,
 } from '@nestjs/common';
-import { JobRunEntity, JobRunStatus } from '@task-management/database';
+import {
+  JobRunEntity,
+  JobRunStatus,
+  resolveSqliteDatabasePath,
+} from '@task-management/database';
 import { DataSource } from 'typeorm';
 
 import { MaterializeJob } from './materialize.job';
@@ -33,8 +37,8 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
   onModuleInit(): void {
     this.logger.log(
       this.databaseConfigured
-        ? 'Worker tick started (15s)'
-        : 'Worker idle — DATABASE_URL unset (console-only mode)',
+        ? `Worker tick started (15s) database=${resolveSqliteDatabasePath()}`
+        : 'Worker idle — database is not configured',
     );
     this.timer = setInterval(() => {
       void this.tick();

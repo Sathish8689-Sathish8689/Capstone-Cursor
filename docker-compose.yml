@@ -1,24 +1,8 @@
-# Task Management — Docker Compose (architecture §10)
-# Copy .env.example → .env before `docker compose up`.
-# Services: proxy, web, api, worker, postgres, minio, mail
+# Task Management — Docker Compose (optional packaging).
+# Approved local runtime does not use this file. It uses Node.js and a SQLite file.
+# Services: proxy, web, api, worker, minio, mail. Persistence is a shared SQLite volume.
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-taskapp}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-task_management}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-taskapp} -d ${POSTGRES_DB:-task_management}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   minio:
     image: minio/minio:RELEASE.2025-02-28T09-55-16Z
     command: server /data --console-address ":9001"
@@ -67,7 +51,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       API_PORT: 3000
-      DATABASE_URL: ${DATABASE_URL:-postgresql://taskapp:change-me-postgres@postgres:5432/task_management}
+      SQLITE_PATH: ${SQLITE_PATH:-/data/task-management.sqlite}
       SESSION_SECRET: ${SESSION_SECRET:-change-me-session-secret-min-32-chars}
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
@@ -76,9 +60,9 @@ services:
       SMTP_HOST: ${SMTP_HOST:-mail}
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_FROM: ${SMTP_FROM:-noreply@taskapp.local}
+    volumes:
+      - sqlite_data:/data
     depends_on:
-      postgres:
-        condition: service_healthy
       mail:
         condition: service_started
     healthcheck:
@@ -96,13 +80,13 @@ services:
       dockerfile: docker/worker/Dockerfile
     environment:
       NODE_ENV: ${NODE_ENV:-development}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://taskapp:change-me-postgres@postgres:5432/task_management}
+      SQLITE_PATH: ${SQLITE_PATH:-/data/task-management.sqlite}
       SMTP_HOST: ${SMTP_HOST:-mail}
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_FROM: ${SMTP_FROM:-noreply@taskapp.local}
+    volumes:
+      - sqlite_data:/data
     depends_on:
-      postgres:
-        condition: service_healthy
       mail:
         condition: service_started
     healthcheck:
@@ -140,5 +124,5 @@ services:
         condition: service_healthy
 
 volumes:
-  postgres_data:
+  sqlite_data:
   minio_data:

@@ -126,7 +126,7 @@ export interface DashboardDto {
 export interface NotificationDto {
   id: string;
   type: 'reminder_due' | 'overdue';
-  taskId: string;
+  taskId: string | null;
   title: string;
   createdAt: string;
   readAt: string | null;

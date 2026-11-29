@@ -12,6 +12,7 @@ import {
   materializeNextOccurrences,
   overdueCutoffUtc,
   remindAtFromOffset,
+  toCivilDateString,
 } from '@task-management/domain';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -42,29 +43,48 @@ export class MaterializeJob {
     const horizonCivil = horizon.toISOString().slice(0, 10);
 
     for (const [seriesId, tasks] of bySeries) {
-      const template =
-        tasks.slice().sort((a, b) => (b.dueDate ?? '').localeCompare(a.dueDate ?? ''))[0];
+      const template = tasks
+        .slice()
+        .sort((a, b) =>
+          (toCivilDateString(b.dueDate) ?? '').localeCompare(
+            toCivilDateString(a.dueDate) ?? '',
+          ),
+        )[0];
       if (!template?.dueDate || !template.recurrenceFrequency) continue;
 
       const existing = new Set(
-        tasks.map((t) => t.occurrenceKey).filter((k): k is string => !!k),
+        tasks
+          .map((t) => toCivilDateString(t.occurrenceKey ?? t.dueDate))
+          .filter((k): k is string => !!k),
       );
       const skippedRows = await ds.getRepository(SeriesSkippedOccurrenceEntity).find({
         where: { seriesId },
       });
-      const skipped = new Set(skippedRows.map((s) => s.occurrenceKey));
+      const skipped = new Set(
+        skippedRows
+          .map((s) => toCivilDateString(s.occurrenceKey))
+          .filter((k): k is string => !!k),
+      );
 
       const latestDue = tasks
-        .map((t) => t.dueDate)
+        .map((t) => toCivilDateString(t.dueDate))
         .filter((d): d is string => !!d)
         .sort()
         .at(-1)!;
+
+      // Prefer the earliest inclusive end among series rows (this-and-future
+      // delete truncates remaining earlier occurrences).
+      const seriesEndDate =
+        tasks
+          .map((t) => toCivilDateString(t.recurrenceEndDate))
+          .filter((d): d is string => !!d)
+          .sort()[0] ?? toCivilDateString(template.recurrenceEndDate);
 
       const candidates = materializeNextOccurrences({
         frequency: template.recurrenceFrequency,
         interval: template.recurrenceInterval ?? 1,
         weekdays: template.recurrenceWeekdays,
-        endDate: template.recurrenceEndDate,
+        endDate: seriesEndDate,
         fromDueDate: latestDue,
         existingOccurrenceKeys: existing,
         skippedOccurrenceKeys: skipped,
@@ -91,7 +111,7 @@ export class MaterializeJob {
             recurrenceFrequency: template.recurrenceFrequency,
             recurrenceInterval: template.recurrenceInterval,
             recurrenceWeekdays: template.recurrenceWeekdays,
-            recurrenceEndDate: template.recurrenceEndDate,
+            recurrenceEndDate: seriesEndDate,
             seriesId,
             occurrenceKey: c.occurrenceKey,
             version: 1,

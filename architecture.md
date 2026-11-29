@@ -4,10 +4,11 @@
 | --- | --- |
 | Project | Task Management Application |
 | SDLC phase | Step 2 — Architecture |
-| Status | Approved with refinements; validation findings V1–V13 resolved |
+| Status | Approved with refinements; validation findings V1–V13 resolved; persistence changed to SQLite (AD-16) |
 | Approved by | Human reviewer |
 | Approval date | 2026-11-29 |
-| Validation revision | 2026-11-29 — auth-only transactional email; PostgreSQL outbox; user-initiated session activity; production storage encryption; versioning for mutable aggregates |
+| Validation revision | 2026-11-29 — auth-only transactional email; user-initiated session activity; production storage encryption; versioning for mutable aggregates |
+| Persistence change | 2026-11-29 — human approved PostgreSQL → SQLite using built-in `node:sqlite` (AD-16). See §18 |
 | Source | Approved `requirements.md` (FR/NFR/BR, AC-01–AC-17, R1–R12) |
 | Refinements | Argon2id; CSRF; auth rate limiting; idempotent jobs; reliable SSE; inactivity handling; appearance; Docker Compose |
 
@@ -21,14 +22,14 @@ This document is the Step 2 architecture baseline. It does not start Step 3. Req
 | --- | --- |
 | Responsive web only (FR-61, FR-62) | SPA + REST/SSE API; no native clients |
 | Private per-user data (FR-02, NFR-03, BR-18) | Ownership checks on every resource operation |
-| Multi-device sync ≤5 s (FR-58, NFR-08) | Reliable SSE + PostgreSQL outbox catch-up |
+| Multi-device sync ≤5 s (FR-58, NFR-08) | Reliable SSE + SQLite outbox catch-up |
 | Session inactivity 30 min (FR-04, NFR-09) | Server sessions; **user-initiated** activity only (§7.5) |
 | Reminders / overdue / recurrence (FR-35–FR-41, FR-57) | Idempotent worker; recurrence domain (§6.5) |
 | Appearance System/Light/Dark (FR-11–FR-19) | Preference persistence + client theme resolution (§4) |
 | Security (NFR-01, NFR-02) | TLS in transit; production encryption at rest; Argon2id; CSRF; auth rate limits |
 | Auth messaging | Auth-only transactional email (password reset, email-change verification) (§7.6) |
-| Simple deploy | Docker Compose (web, api, worker, postgres, minio, mail) |
-| Perf ≥1,000 tasks/user; list/search/save ≤2 s (NFR-05, NFR-06) | Indexed PostgreSQL; measurement method §8.3 |
+| Simple deploy | Node.js local runtime; optional Docker Compose (web, api, worker, minio, mail) with a shared SQLite file |
+| Perf ≥1,000 tasks/user; list/search/save ≤2 s (NFR-05, NFR-06) | Indexed SQLite; measurement method §8.3 |
 
 Product out-of-scope items remain as in `requirements.md` §4.2. Auth-only transactional email is in scope per requirements §4.1 and Resolution R13.
 
@@ -41,9 +42,9 @@ Product out-of-scope items remain as in `requirements.md` §4.2. Auth-only trans
 | Client | React + TypeScript (Vite SPA) | Responsive layouts; CSS variables for theme ≤200 ms (NFR-07); WCAG 2.2 AA tooling (NFR-04) |
 | API | NestJS (Node + TypeScript) | Auth/tasks/categories/notifications; CSRF; sessions; rate limits; SSE + outbox publisher |
 | Worker | NestJS worker process | Recurrence, overdue-once, reminder-due; writes domain rows + outbox |
-| Database | PostgreSQL | Ownership, filters/sorts, recurrence, versions, outbox, job ledger |
+| Database | SQLite | Ownership, filters/sorts, recurrence, versions, outbox, job ledger |
 | Object storage | S3-compatible (MinIO in Compose) | Profile pictures JPG/PNG/WebP ≤2 MB (FR-05) |
-| Sync | SSE + PostgreSQL outbox | ≤5 s visibility; works across api and worker processes |
+| Sync | SSE + SQLite outbox | ≤5 s visibility; works across api and worker processes |
 | Mail | SMTP transactional sender | Auth-only: password reset and email-change verification |
 | Password hashing | Argon2id | NFR-02 |
 | Session | HTTP-only Secure cookies + server sessions | FR-03, FR-04 |
@@ -80,7 +81,7 @@ flowchart TB
     Web[Static SPA host]
     API[API service]
     Worker[Background worker]
-    DB[(PostgreSQL)]
+    DB[(SQLite)]
     Minio[(MinIO object storage)]
     Mail[Mail relay]
   end
@@ -104,7 +105,7 @@ flowchart TB
 | SPA | List, calendar (month/week, Monday start), dashboard, archive; task CRUD; category CRUD; profile/preferences/appearance; field + form-summary validation; success/failure feedback (FR-53); complete-parent warning (FR-34); calendar day create pre-fill (FR-48); SSE reconnect; network-unavailable message (FR-60); theme apply |
 | API | Auth register/login/logout/reset; email-change verification send/confirm; session activity on user-initiated requests; CSRF; auth rate limits; CRUD; search/filter/sort/archive queries; preferences; profile + picture; versioned updates; outbox publisher → SSE |
 | Worker | Idempotent jobs: recurrence materialize (FR-40), overdue-once (FR-57), reminder-due (FR-35); writes `notifications` + `sse_outbox`; auth email send retries if queued |
-| PostgreSQL | Domain data, sessions, versions, `job_runs`, `sse_outbox` |
+| SQLite | Domain data, sessions, versions, `job_runs`, `sse_outbox` |
 | MinIO | Profile image blobs |
 | Mail relay | Delivers auth-only transactional messages |
 
@@ -406,7 +407,7 @@ Aligned with requirements §4.1 / §4.2 / Resolution R13.
 
 | Store | Production | Local Compose |
 | --- | --- | --- |
-| PostgreSQL | Encrypted volumes / managed disk encryption (LUKS, cloud volume encryption, or provider-managed Postgres encryption at rest) | Optional; document that prod requires encryption |
+| SQLite | Encrypted volumes / managed disk encryption (LUKS or cloud volume encryption) for the database file | Optional; document that prod requires encryption |
 | MinIO / object storage | Server-side encryption (SSE-S3 or equivalent) + encrypted volumes | Dev may omit SSE; prod enabled |
 | Secrets | Env/secret files not in git; not logged | Same |
 | Sensitive columns | Passwords/tokens hashed; session secrets random | Same |
@@ -421,7 +422,7 @@ Architecture treats **encrypted disks/volumes + object SSE in production** as th
 
 FR-58 / NFR-08: same account sees same tasks, profile, and saved preferences within five seconds under normal network conditions.
 
-### 8.2 PostgreSQL outbox (default for Compose)
+### 8.2 SQLite outbox (default for Compose)
 
 | Mechanism | Detail |
 | --- | --- |
@@ -466,7 +467,7 @@ flowchart TB
     web[web]
     api[api]
     worker[worker]
-    db[postgres]
+    db[sqlite]
     minio[minio]
     mail[mail]
   end
@@ -485,11 +486,11 @@ flowchart TB
 | `web` | SPA static assets |
 | `api` | HTTP API + SSE + outbox publisher |
 | `worker` | Scheduled/idempotent jobs |
-| `postgres` | Persistent volume; **prod: encrypted volume** |
+| `sqlite` | Shared SQLite file on a persistent volume; **prod: encrypted volume** |
 | `minio` | Profile pictures; **prod: SSE + encrypted volume** |
 | `mail` | SMTP relay for auth-only mail |
 
-Secrets via uncommitted env files. Migrations on deploy. Healthchecks on api, postgres, minio.
+Secrets via uncommitted env files. Migrations run when the API or worker starts. Healthchecks on api and minio. The approved local runtime is Node.js plus the SQLite file and does not require Compose.
 
 ---
 
@@ -513,12 +514,13 @@ Secrets via uncommitted env files. Migrations on deploy. Healthchecks on api, po
 | ID | Decision | Why |
 | --- | --- | --- |
 | AD-01 | React+Vite SPA + NestJS API | Clear SPA/API boundary; one language; Compose-friendly |
-| AD-02 | PostgreSQL | Ownership, filters, recurrence, versions, outbox |
+| AD-02 | PostgreSQL (superseded by AD-16) | Original persistence choice for ownership, filters, recurrence, versions, and outbox |
+| AD-16 | SQLite via built-in `node:sqlite` | Approved 2026-11-29. Same ownership, filters, recurrence, versions, outbox, and job ledger without a separate database server |
 | AD-03 | Server sessions + cookies | Inactivity, CSRF, concurrent devices |
 | AD-04 | Argon2id | NFR-02 |
 | AD-05 | CSRF synchronizer | Defense in depth for cookie sessions |
 | AD-06 | Auth rate limiting | Reduce stuffing/reset abuse |
-| AD-07 | SSE + PostgreSQL outbox | ≤5 s sync across api/worker processes |
+| AD-07 | SSE + SQLite outbox | ≤5 s sync across api/worker processes |
 | AD-08 | User-initiated session activity | Idle tabs with SSE do not immortalize sessions |
 | AD-09 | Idempotent job ledger | Safe retries for recurrence/notifications |
 | AD-10 | Docker Compose only | Simple deployment |
@@ -631,7 +633,7 @@ Secrets via uncommitted env files. Migrations on deploy. Healthchecks on api, po
 | Finding | Resolution |
 | --- | --- |
 | V1 Auth delivery | Auth-only transactional email §7.6; requirements R13 |
-| V2 Worker→SSE | PostgreSQL `sse_outbox` default §8.2 |
+| V2 Worker→SSE | SQLite `sse_outbox` default §8.2 |
 | V3 Activity vs FR-04 | User-initiated activity §7.5; requirements R14 |
 | V4 NFR-01 at rest | Production encryption §7.7 |
 | V5 Recurrence edit/delete | §6.6 |
@@ -685,3 +687,22 @@ Status: **Approved and applied** 2026-11-29. No further requirements changes pen
 | Human decisions | Approve with refinements; resolve V1–V13; approve R13–R14 requirements updates |
 | Documents | `requirements.md` and `architecture.md` aligned |
 | Next | Awaiting human instruction for Step 3 |
+
+---
+
+## 18. Change history — persistence (AD-16)
+
+| Date | Change |
+| --- | --- |
+| 2026-11-29 | Original approved architecture selected PostgreSQL (AD-02), including `sse_outbox`, job ledger, and trigram-backed search. |
+| 2026-11-29 | Human approved replacing PostgreSQL with SQLite using Node.js built-in `node:sqlite` (AD-16). TypeORM uses the `better-sqlite3` driver contract with a custom driver class over `DatabaseSync`. No native `better-sqlite3` or `sqlite3` addon is installed. |
+
+Effects of AD-16:
+
+- The database file is created automatically. Default path is `.data/task-management.sqlite` (`SQLITE_PATH`, or `DATABASE_URL` when it starts with `sqlite:`).
+- Schema migrations run at API and worker startup (`migrationsRun: true`, `synchronize: false`).
+- WAL mode and a busy timeout allow the API and worker to share one file.
+- PostgreSQL-only SQL is not used: no extensions, `gen_random_uuid()`, `jsonb`, `smallint[]`, `timestamptz`, `bigserial`, or trigram indexes. UUIDs are generated in the application. JSON columns use text. Booleans are stored as 0/1.
+- Task search and filter stay in application code. Category uniqueness uses a unique index on `(owner_id, LOWER(name))`.
+- Functional requirements and security controls are unchanged: Argon2id, CSRF, HTTP-only sessions, ownership, hashed auth tokens, rate limits, optimistic versioning, the SSE outbox, the job ledger, and the recurrence skip registry.
+- `requirements.md` is unchanged. Design review and implementation plan record the same change in their change histories.

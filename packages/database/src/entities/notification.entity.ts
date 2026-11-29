@@ -36,9 +36,9 @@ export class NotificationEntity {
   @Column({ name: 'dedupe_key', type: 'varchar', length: 256, unique: true })
   dedupeKey!: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt!: Date;
 
-  @Column({ name: 'read_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'read_at', type: 'datetime', nullable: true })
   readAt!: Date | null;
 }

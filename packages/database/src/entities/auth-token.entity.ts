@@ -28,15 +28,15 @@ export class AuthTokenEntity {
   @Column({ name: 'token_hash', type: 'varchar', length: 64 })
   tokenHash!: string;
 
-  @Column({ name: 'expires_at', type: 'timestamptz' })
+  @Column({ name: 'expires_at', type: 'datetime' })
   expiresAt!: Date;
 
   @Column({ name: 'target_email', type: 'varchar', length: 320, nullable: true })
   targetEmail!: string | null;
 
-  @Column({ name: 'consumed_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'consumed_at', type: 'datetime', nullable: true })
   consumedAt!: Date | null;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt!: Date;
 }

@@ -9,6 +9,7 @@ import {
   PasswordResetConfirmPage,
   PasswordResetRequestPage,
 } from './pages/PasswordResetPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { PreferencesPage } from './pages/PreferencesPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -64,6 +65,14 @@ export function App(): React.ReactElement {
               element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
                 </ProtectedRoute>
               }
             />

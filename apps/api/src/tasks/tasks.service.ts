@@ -16,11 +16,14 @@ import {
 import {
   checkVersion,
   compareTasks,
-  dayBefore,
   FilterableTask,
+  isFutureOrSelectedOccurrence,
   matchesTaskFilters,
   overdueCutoffUtc,
+  planThisAndFutureDelete,
   reminderOffsetFromDueMinutes,
+  resolveThisAndFutureDueIdentity,
+  toCivilDateString,
   weekdaysFromCodes,
 } from '@task-management/domain';
 import { randomUUID } from 'node:crypto';
@@ -247,7 +250,7 @@ export class TasksService {
 
     return this.ds().transaction(async (manager) => {
       if (isRecurring && dto.editScope === 'this_and_future') {
-        await this.splitSeries(manager, existing, dto);
+        await this.splitSeries(manager, existing, dto, tz);
       } else if (isRecurring && dto.editScope === 'this') {
         this.applyScalarFields(existing, dto, false);
       } else {
@@ -305,59 +308,100 @@ export class TasksService {
     }
 
     await this.ds().transaction(async (manager) => {
+      const deletedIds: string[] = [];
+
       if (isRecurring && dto.deleteScope === 'this_and_future') {
-        const seriesId = existing.seriesId!;
+        const selectedDue = toCivilDateString(existing.dueDate);
+        if (!selectedDue || !existing.seriesId) {
+          throw AppException.validation(
+            'Recurring this-and-future delete requires due date and series',
+          );
+        }
+        const seriesId = existing.seriesId;
         const siblings = await manager.find(TaskEntity, {
           where: { ownerId, seriesId },
         });
-        const toDelete = siblings.filter(
-          (t) => (t.dueDate ?? '') >= (existing.dueDate ?? ''),
-        );
-        for (const t of toDelete) {
-          if (t.occurrenceKey) {
-            await manager.save(
-              manager.create(SeriesSkippedOccurrenceEntity, {
-                seriesId,
-                occurrenceKey: t.occurrenceKey,
-                skippedAt: new Date(),
-              }),
-            );
-          }
-        }
-        const end = existing.dueDate ? dayBefore(existing.dueDate) : null;
-        await manager
-          .createQueryBuilder()
-          .update(TaskEntity)
-          .set({ recurrenceEndDate: end })
-          .where('series_id = :seriesId', { seriesId })
-          .andWhere('due_date < :due', { due: existing.dueDate })
-          .execute();
-        const ids = toDelete.map((t) => t.id);
-        if (ids.length) {
-          await manager.delete(TaskEntity, { id: In(ids) });
-        }
-      } else if (isRecurring && dto.deleteScope === 'this') {
-        if (existing.occurrenceKey && existing.seriesId) {
+        const siblingEnds = siblings
+          .map((t) => toCivilDateString(t.recurrenceEndDate))
+          .filter((d): d is string => !!d)
+          .sort();
+        const plan = planThisAndFutureDelete({
+          selectedDueDate: selectedDue,
+          existingOccurrenceKeys: siblings.map(
+            (t) => t.occurrenceKey ?? t.dueDate,
+          ),
+          previousRecurrenceEndDate:
+            toCivilDateString(existing.recurrenceEndDate) ??
+            siblingEnds.at(-1) ??
+            null,
+        });
+
+        for (const key of plan.skipOccurrenceKeys) {
+          const already = await manager.findOne(SeriesSkippedOccurrenceEntity, {
+            where: { seriesId, occurrenceKey: key },
+          });
+          if (already) continue;
           await manager.save(
             manager.create(SeriesSkippedOccurrenceEntity, {
-              seriesId: existing.seriesId,
-              occurrenceKey: existing.occurrenceKey,
+              seriesId,
+              occurrenceKey: key,
               skippedAt: new Date(),
             }),
           );
         }
+
+        const deleteKeySet = new Set(plan.occurrenceKeysToDelete);
+        const earlier = siblings.filter((t) => {
+          const due = toCivilDateString(t.dueDate);
+          return !!due && due < selectedDue;
+        });
+        for (const t of earlier) {
+          t.recurrenceEndDate = plan.recurrenceEndDateForRemaining;
+          await manager.save(t);
+        }
+
+        const toDelete = siblings.filter((t) => {
+          const key =
+            toCivilDateString(t.occurrenceKey) ?? toCivilDateString(t.dueDate);
+          return (
+            !!key &&
+            (deleteKeySet.has(key) ||
+              isFutureOrSelectedOccurrence(t.dueDate, selectedDue))
+          );
+        });
+        deletedIds.push(...toDelete.map((t) => t.id));
+        if (deletedIds.length) {
+          await manager.delete(TaskEntity, { id: In(deletedIds) });
+        }
+      } else if (isRecurring && dto.deleteScope === 'this') {
+        const occurrenceKey =
+          toCivilDateString(existing.occurrenceKey) ??
+          toCivilDateString(existing.dueDate);
+        if (occurrenceKey && existing.seriesId) {
+          await manager.save(
+            manager.create(SeriesSkippedOccurrenceEntity, {
+              seriesId: existing.seriesId,
+              occurrenceKey,
+              skippedAt: new Date(),
+            }),
+          );
+        }
+        deletedIds.push(existing.id);
         await manager.delete(TaskEntity, { id: existing.id });
       } else {
+        deletedIds.push(existing.id);
         await manager.delete(TaskEntity, { id: existing.id });
       }
 
-      await manager.save(
-        manager.create(SseOutboxEntity, {
-          userId: ownerId,
-          eventType: 'task.deleted',
-          payload: { id },
-        }),
-      );
+      for (const deletedId of deletedIds) {
+        await manager.save(
+          manager.create(SseOutboxEntity, {
+            userId: ownerId,
+            eventType: 'task.deleted',
+            payload: { id: deletedId },
+          }),
+        );
+      }
     });
   }
 
@@ -457,30 +501,56 @@ export class TasksService {
     }
   }
 
+  /**
+   * FR-41 / architecture §6.6: edit selected + all future occurrences.
+   * Earlier occurrences keep the old series_id and are left unchanged.
+   * Previously modified future occurrences are still future occurrences and
+   * receive the same field updates; each keeps its own due date / occurrence key.
+   */
   private async splitSeries(
     manager: EntityManager,
     task: TaskEntity,
     dto: UpdateTaskDto,
+    timeZone: string,
   ): Promise<void> {
     const newSeriesId = randomUUID();
     const siblings = await manager.find(TaskEntity, {
       where: { ownerId: task.ownerId, seriesId: task.seriesId! },
     });
-    const future = siblings.filter(
-      (t) => (t.dueDate ?? '') >= (task.dueDate ?? ''),
+    const future = siblings.filter((t) =>
+      isFutureOrSelectedOccurrence(t.dueDate, task.dueDate),
     );
     for (const t of future) {
+      const isSelected = t.id === task.id;
+      const dueIdentity = resolveThisAndFutureDueIdentity({
+        isSelectedOccurrence: isSelected,
+        editedDueDate: dto.dueDate ?? null,
+        existingDueDate: t.dueDate,
+        existingOccurrenceKey: t.occurrenceKey,
+      });
+
+      this.applyScalarFields(t, dto, true);
       t.seriesId = newSeriesId;
-      if (t.id === task.id) {
-        this.applyScalarFields(t, dto, true);
-        t.seriesId = newSeriesId;
-      } else if (dto.recurrence) {
-        t.recurrenceFrequency = dto.recurrence.frequency as RecurrenceFrequency;
-        t.recurrenceInterval = dto.recurrence.interval ?? 1;
-        t.recurrenceWeekdays = weekdaysFromCodes(dto.recurrence.weekdays ?? null);
-        t.recurrenceEndDate = dto.recurrence.endDate ?? null;
+      t.dueDate = dueIdentity.dueDate;
+      t.occurrenceKey = dueIdentity.occurrenceKey;
+
+      if (!isSelected) {
+        t.version += 1;
+        await manager.save(t);
+
+        const full = await this.reloadInTx(manager, t.id, task.ownerId);
+        await manager.save(
+          manager.create(SseOutboxEntity, {
+            userId: task.ownerId,
+            eventType: 'task.updated',
+            payload: toTaskDto(full, timeZone, {
+              view: 'full',
+            }) as unknown as Record<string, unknown>,
+          }),
+        );
+      } else {
+        await manager.save(t);
       }
-      await manager.save(t);
     }
     Object.assign(task, future.find((t) => t.id === task.id) ?? task);
   }

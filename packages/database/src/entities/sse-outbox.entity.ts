@@ -11,7 +11,7 @@ import { UserEntity } from './user.entity';
 
 @Entity({ name: 'sse_outbox' })
 export class SseOutboxEntity {
-  @PrimaryGeneratedColumn({ type: 'bigint' })
+  @PrimaryGeneratedColumn({ type: 'integer' })
   id!: string;
 
   @Column({ name: 'user_id', type: 'uuid' })
@@ -24,12 +24,12 @@ export class SseOutboxEntity {
   @Column({ name: 'event_type', type: 'varchar', length: 64 })
   eventType!: string;
 
-  @Column({ type: 'jsonb' })
+  @Column({ type: 'simple-json' })
   payload!: Record<string, unknown>;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt!: Date;
 
-  @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'published_at', type: 'datetime', nullable: true })
   publishedAt!: Date | null;
 }

@@ -35,11 +35,13 @@ export class NotificationsService {
   }
 
   toDto(n: NotificationEntity): NotificationDto {
+    const taskTitle = n.task?.title?.trim();
+    const base = n.type === 'overdue' ? 'Task overdue' : 'Reminder due';
     return {
       id: n.id,
       type: n.type,
       taskId: n.taskId,
-      title: n.type === 'overdue' ? 'Task overdue' : 'Reminder due',
+      title: taskTitle ? `${base}: ${taskTitle}` : base,
       createdAt: n.createdAt.toISOString(),
       readAt: n.readAt ? n.readAt.toISOString() : null,
     };
@@ -50,6 +52,7 @@ export class NotificationsService {
       .getRepository(NotificationEntity)
       .find({
         where: { userId },
+        relations: { task: true },
         order: { createdAt: 'DESC' },
         take: 100,
       });
@@ -63,7 +66,7 @@ export class NotificationsService {
   ): Promise<NotificationDto> {
     const row = await this.ds()
       .getRepository(NotificationEntity)
-      .findOne({ where: { id, userId } });
+      .findOne({ where: { id, userId }, relations: { task: true } });
     if (!row) throw AppException.notFound('Notification not found');
     row.readAt = dto.read ? new Date() : null;
     await this.ds().getRepository(NotificationEntity).save(row);

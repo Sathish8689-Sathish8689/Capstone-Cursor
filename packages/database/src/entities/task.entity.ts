@@ -70,8 +70,8 @@ export class TaskEntity {
   @Column({ name: 'recurrence_interval', type: 'int', nullable: true })
   recurrenceInterval!: number | null;
 
-  /** Weekday ordinals with Monday = 1 (architecture BR-24). */
-  @Column({ name: 'recurrence_weekdays', type: 'smallint', array: true, nullable: true })
+  /** Weekday ordinals with Monday = 1 (architecture BR-24). Stored as JSON text on SQLite. */
+  @Column({ name: 'recurrence_weekdays', type: 'simple-json', nullable: true })
   recurrenceWeekdays!: number[] | null;
 
   @Column({ name: 'recurrence_end_date', type: 'date', nullable: true })
@@ -86,10 +86,10 @@ export class TaskEntity {
   @Column({ type: 'int', default: 1 })
   version!: number;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'datetime' })
   updatedAt!: Date;
 
   @OneToMany(() => SubtaskEntity, (subtask) => subtask.task)

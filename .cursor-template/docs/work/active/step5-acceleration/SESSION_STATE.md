@@ -1,36 +1,39 @@
 # Session State: Step 5 acceleration (WU-03–WU-23)
 
-**Last Updated:** 2026-11-29T17:51:00+05:30
-**Current Phase:** Step 5 — Implementation
-**Current Step:** Implementation authoring complete under Path-1 constraints; Step 6 not started
+**Last Updated:** 2026-11-29T21:52:00+05:30
+**Current Phase:** Step 5 — Implementation (finalized for commit readiness)
+**Current Step:** `implementation-report.md` updated; git hygiene checked; Step 6 not started
 
 ## Done This Session
 
-- [x] WU-02 conditionally approved by human - 2026-11-29
-- [x] Backend WU-03–WU-15 + WU-22/23 docs via implementer - 2026-11-29
-- [x] SPA WU-16–WU-21 via implementer - 2026-11-29
-- [x] Consolidated PowerShell validation: typecheck, build, unit tests - 2026-11-29T17:48:07+05:30
-- [x] Documented deferred runtime/integration/perf - `docs/deferred-runtime-tests.md` et al.
+- [x] AD-16 SQLite shared path + node:sqlite driver
+- [x] Notifications SPA + unread badge sync
+- [x] FR-41 this-and-future edit
+- [x] This-and-future delete + anti-rematerialize + SPA explicit delete buttons
+- [x] Login restored after Nest dist crash (no DB reset)
+- [x] LIVE_PASS via Vite proxy for this-and-future delete
+- [x] Unit tests 39 pass; API health + SPA 200
+- [x] `implementation-report.md` finalized; `.gitignore` SQLite/upload hardening
+- [x] No commit, no push, Step 6 not started
 
 ## Current Position
 
-**Working on:** Idle — consolidated report delivered
-**Blocked by:** PostgreSQL / SMTP / MinIO / Compose / live E2E & perf (deferred, not hard-stop for authoring)
-**Next step:** Human decides when to un-defer runtime (Postgres) and/or start Step 6 Review
+**Working on:** Step 5 close-out complete — awaiting human commit/push authorization
+**Blocked by:** Human gate for commit (then push); Step 6 not authorized
+**Next step:** Human requests commit; separately push; then optionally `/sdlc-06-review`
 
 ## Key Decisions
 
-1. Path-1: no Docker/WSL/system installs; migrate + integration deferred
-2. DB routes return 503 `DATABASE_UNAVAILABLE` without `DATABASE_URL`
-3. ConsoleMailer + local disk uploads stand in for SMTP/MinIO
-4. No commit/push; baselines preserved; Step 6 not opened
+1. Shared database is the repository `.data/task-management.sqlite`.
+2. User data preserved (no DB wipe/reset).
+3. No commit or push until explicitly requested.
 
 ## Validation snapshot
 
 | Check | Result |
 | --- | --- |
-| typecheck | OK |
-| build | OK |
-| domain+api tests | 19 pass |
-| web vitest | 11 pass |
-| Postgres :5432 | Closed |
+| domain/api/web unit tests | 21 + 2 + 16 = 39 pass |
+| API health | database configured |
+| SPA | HTTP 200 |
+| Worker | Running; materialize observed |
+| LIVE_PASS this-and-future delete | Pass (proxy + worker) |

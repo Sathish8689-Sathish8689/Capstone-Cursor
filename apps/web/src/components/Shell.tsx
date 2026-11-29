@@ -1,6 +1,9 @@
+import { useEffect } from 'react';
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import * as authApi from '../api/auth';
+import * as notificationsApi from '../api/notifications';
 import { useAuth, useSync } from '../context/AppProviders';
+import { countUnreadNotifications } from '../lib/notifications';
 import { ConflictDialog } from './ConflictDialog';
 import { NetworkBanner } from './NetworkBanner';
 
@@ -9,8 +12,35 @@ const navClass = ({ isActive }: { isActive: boolean }): string =>
 
 export function Shell(): React.ReactElement {
   const { user, clearSession } = useAuth();
-  const { sseConnected } = useSync();
+  const {
+    sseConnected,
+    refreshKey,
+    unreadNotificationCount,
+    setUnreadNotificationCount,
+    notificationFlash,
+    clearNotificationFlash,
+  } = useSync();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadNotificationCount(0);
+      return;
+    }
+    let cancelled = false;
+    void notificationsApi
+      .listNotifications()
+      .then((res) => {
+        if (cancelled) return;
+        setUnreadNotificationCount(countUnreadNotifications(res.items));
+      })
+      .catch(() => {
+        /* keep the last known badge count on transient fetch errors */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, refreshKey, setUnreadNotificationCount]);
 
   const onLogout = async (): Promise<void> => {
     try {
@@ -28,6 +58,22 @@ export function Shell(): React.ReactElement {
         Skip to main content
       </a>
       <NetworkBanner />
+      {user && notificationFlash ? (
+        <div className="banner banner--info" role="status" aria-live="polite">
+          <span>{notificationFlash}</span>{' '}
+          <NavLink to="/notifications" onClick={clearNotificationFlash}>
+            View notifications
+          </NavLink>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={clearNotificationFlash}
+            aria-label="Dismiss notification banner"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
       <header className="app-header" role="banner">
         <div className="app-header__brand">
           <span className="brand">Task Management</span>
@@ -47,6 +93,17 @@ export function Shell(): React.ReactElement {
             </NavLink>
             <NavLink to="/dashboard" className={navClass}>
               Dashboard
+            </NavLink>
+            <NavLink to="/notifications" className={navClass}>
+              Notifications
+              {unreadNotificationCount > 0 ? (
+                <span
+                  className="nav__badge"
+                  aria-label={`${unreadNotificationCount} unread`}
+                >
+                  {unreadNotificationCount}
+                </span>
+              ) : null}
             </NavLink>
             <NavLink to="/archive" className={navClass}>
               Archive

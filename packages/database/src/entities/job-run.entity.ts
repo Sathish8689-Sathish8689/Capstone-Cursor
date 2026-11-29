@@ -26,9 +26,9 @@ export class JobRunEntity {
   @Column({ type: 'varchar', length: 16, default: JobRunStatus.Pending })
   status!: JobRunStatus;
 
-  @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'completed_at', type: 'datetime', nullable: true })
   completedAt!: Date | null;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt!: Date;
 }

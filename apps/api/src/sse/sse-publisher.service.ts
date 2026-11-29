@@ -25,7 +25,7 @@ export class SsePublisherService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     if (!this.databaseConfigured || !this.dataSource) {
-      this.logger.log('SSE publisher idle (DATABASE_URL unset)');
+      this.logger.log('SSE publisher idle (database is not configured)');
       return;
     }
     this.timer = setInterval(() => {

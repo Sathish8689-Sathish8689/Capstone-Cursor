@@ -1,26 +1,25 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * WU-02 initial schema — architecture §6 + impl-plan §3.3–§3.6
- * (versions, series_skipped_occurrences, sse_outbox, job_runs).
+ * Initial schema for SQLite (node:sqlite).
+ * Logical model matches architecture §6 and impl-plan §3.3–§3.6.
+ * PostgreSQL-only syntax (extensions, gen_random_uuid, jsonb, arrays, GIN)
+ * is represented with SQLite types: varchar ids, JSON text, integer flags.
  */
 export class InitialSchema1732896000000 implements MigrationInterface {
   name = 'InitialSchema1732896000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "pgcrypto"`);
-    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "pg_trgm"`);
-
     await queryRunner.query(`
       CREATE TABLE "users" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "email" character varying(320) NOT NULL,
+        "id" varchar(36) NOT NULL,
+        "email" varchar(320) NOT NULL,
         "password_hash" text NOT NULL,
-        "display_name" character varying(100),
-        "picture_key" character varying(512),
+        "display_name" varchar(100),
+        "picture_key" varchar(512),
         "version" integer NOT NULL DEFAULT 1,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
+        "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "PK_users" PRIMARY KEY ("id"),
         CONSTRAINT "UQ_users_email" UNIQUE ("email")
       )
@@ -31,12 +30,12 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "sessions" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "user_id" uuid NOT NULL,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-        "last_activity_at" TIMESTAMPTZ NOT NULL,
+        "id" varchar(36) NOT NULL,
+        "user_id" varchar(36) NOT NULL,
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
+        "last_activity_at" datetime NOT NULL,
         "csrf_secret" text NOT NULL,
-        "metadata" jsonb,
+        "metadata" text,
         CONSTRAINT "PK_sessions" PRIMARY KEY ("id"),
         CONSTRAINT "FK_sessions_user" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE
       )
@@ -50,12 +49,12 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "user_preferences" (
-        "user_id" uuid NOT NULL,
-        "appearance" character varying(16) NOT NULL DEFAULT 'system',
-        "time_zone" character varying(64) NOT NULL,
-        "date_format" character varying(32) NOT NULL DEFAULT 'DD/MM/YYYY',
-        "time_format" character varying(16) NOT NULL DEFAULT '12-hour',
-        "mute_reminder_due" boolean NOT NULL DEFAULT false,
+        "user_id" varchar(36) NOT NULL,
+        "appearance" varchar(16) NOT NULL DEFAULT 'system',
+        "time_zone" varchar(64) NOT NULL,
+        "date_format" varchar(32) NOT NULL DEFAULT 'DD/MM/YYYY',
+        "time_format" varchar(16) NOT NULL DEFAULT '12-hour',
+        "mute_reminder_due" integer NOT NULL DEFAULT 0,
         "version" integer NOT NULL DEFAULT 1,
         CONSTRAINT "PK_user_preferences" PRIMARY KEY ("user_id"),
         CONSTRAINT "FK_user_preferences_user" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE
@@ -64,12 +63,12 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "categories" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "owner_id" uuid NOT NULL,
-        "name" character varying(50) NOT NULL,
+        "id" varchar(36) NOT NULL,
+        "owner_id" varchar(36) NOT NULL,
+        "name" varchar(50) NOT NULL,
         "version" integer NOT NULL DEFAULT 1,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
+        "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "PK_categories" PRIMARY KEY ("id"),
         CONSTRAINT "FK_categories_owner" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE
       )
@@ -80,25 +79,25 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "tasks" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "owner_id" uuid NOT NULL,
-        "title" character varying(200) NOT NULL,
+        "id" varchar(36) NOT NULL,
+        "owner_id" varchar(36) NOT NULL,
+        "title" varchar(200) NOT NULL,
         "description" text,
-        "status" character varying(16) NOT NULL DEFAULT 'pending',
-        "priority" character varying(16) NOT NULL DEFAULT 'medium',
-        "category_id" uuid,
+        "status" varchar(16) NOT NULL DEFAULT 'pending',
+        "priority" varchar(16) NOT NULL DEFAULT 'medium',
+        "category_id" varchar(36),
         "due_date" date,
         "due_time" time,
-        "archived" boolean NOT NULL DEFAULT false,
-        "recurrence_frequency" character varying(16),
+        "archived" integer NOT NULL DEFAULT 0,
+        "recurrence_frequency" varchar(16),
         "recurrence_interval" integer,
-        "recurrence_weekdays" smallint[],
+        "recurrence_weekdays" text,
         "recurrence_end_date" date,
-        "series_id" uuid,
+        "series_id" varchar(36),
         "occurrence_key" text,
         "version" integer NOT NULL DEFAULT 1,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
+        "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "PK_tasks" PRIMARY KEY ("id"),
         CONSTRAINT "FK_tasks_owner" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE,
         CONSTRAINT "FK_tasks_category" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE SET NULL
@@ -108,7 +107,7 @@ export class InitialSchema1732896000000 implements MigrationInterface {
       `CREATE UNIQUE INDEX "UQ_tasks_series_occurrence" ON "tasks" ("series_id", "occurrence_key") WHERE "series_id" IS NOT NULL AND "occurrence_key" IS NOT NULL`,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_tasks_list_by_due" ON "tasks" ("owner_id", "archived", "due_date" ASC NULLS LAST)`,
+      `CREATE INDEX "IDX_tasks_list_by_due" ON "tasks" ("owner_id", "archived", "due_date")`,
     );
     await queryRunner.query(
       `CREATE INDEX "IDX_tasks_filter_status" ON "tasks" ("owner_id", "archived", "status")`,
@@ -120,23 +119,17 @@ export class InitialSchema1732896000000 implements MigrationInterface {
       `CREATE INDEX "IDX_tasks_filter_category" ON "tasks" ("owner_id", "archived", "category_id")`,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_tasks_overdue_worker" ON "tasks" ("due_date") WHERE "status" = 'pending' AND "archived" = false`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_tasks_title_trgm" ON "tasks" USING gin ("title" gin_trgm_ops)`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_tasks_description_trgm" ON "tasks" USING gin ("description" gin_trgm_ops)`,
+      `CREATE INDEX "IDX_tasks_overdue_worker" ON "tasks" ("due_date") WHERE "status" = 'pending' AND "archived" = 0`,
     );
 
     await queryRunner.query(`
       CREATE TABLE "subtasks" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "task_id" uuid NOT NULL,
-        "title" character varying(200) NOT NULL,
+        "id" varchar(36) NOT NULL,
+        "task_id" varchar(36) NOT NULL,
+        "title" varchar(200) NOT NULL,
         "description" text,
-        "completed" boolean NOT NULL DEFAULT false,
-        "due_at" TIMESTAMPTZ,
+        "completed" integer NOT NULL DEFAULT 0,
+        "due_at" datetime,
         "sort_order" integer NOT NULL DEFAULT 0,
         CONSTRAINT "PK_subtasks" PRIMARY KEY ("id"),
         CONSTRAINT "FK_subtasks_task" FOREIGN KEY ("task_id") REFERENCES "tasks"("id") ON DELETE CASCADE
@@ -148,10 +141,10 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "checklist_items" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "task_id" uuid NOT NULL,
-        "text" character varying(500) NOT NULL,
-        "completed" boolean NOT NULL DEFAULT false,
+        "id" varchar(36) NOT NULL,
+        "task_id" varchar(36) NOT NULL,
+        "text" varchar(500) NOT NULL,
+        "completed" integer NOT NULL DEFAULT 0,
         "sort_order" integer NOT NULL DEFAULT 0,
         CONSTRAINT "PK_checklist_items" PRIMARY KEY ("id"),
         CONSTRAINT "FK_checklist_items_task" FOREIGN KEY ("task_id") REFERENCES "tasks"("id") ON DELETE CASCADE
@@ -163,11 +156,11 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "reminders" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "task_id" uuid NOT NULL,
-        "remind_at" TIMESTAMPTZ NOT NULL,
+        "id" varchar(36) NOT NULL,
+        "task_id" varchar(36) NOT NULL,
+        "remind_at" datetime NOT NULL,
         "offset_from_due_minutes" integer NOT NULL,
-        "status" character varying(16) NOT NULL DEFAULT 'pending',
+        "status" varchar(16) NOT NULL DEFAULT 'pending',
         CONSTRAINT "PK_reminders" PRIMARY KEY ("id"),
         CONSTRAINT "FK_reminders_task" FOREIGN KEY ("task_id") REFERENCES "tasks"("id") ON DELETE CASCADE
       )
@@ -178,13 +171,13 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "notifications" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "user_id" uuid NOT NULL,
-        "type" character varying(32) NOT NULL,
-        "task_id" uuid,
-        "dedupe_key" character varying(256) NOT NULL,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-        "read_at" TIMESTAMPTZ,
+        "id" varchar(36) NOT NULL,
+        "user_id" varchar(36) NOT NULL,
+        "type" varchar(32) NOT NULL,
+        "task_id" varchar(36),
+        "dedupe_key" varchar(256) NOT NULL,
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
+        "read_at" datetime,
         CONSTRAINT "PK_notifications" PRIMARY KEY ("id"),
         CONSTRAINT "UQ_notifications_dedupe_key" UNIQUE ("dedupe_key"),
         CONSTRAINT "FK_notifications_user" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE,
@@ -197,14 +190,14 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "auth_tokens" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "user_id" uuid NOT NULL,
-        "purpose" character varying(32) NOT NULL,
-        "token_hash" character varying(64) NOT NULL,
-        "expires_at" TIMESTAMPTZ NOT NULL,
-        "target_email" character varying(320),
-        "consumed_at" TIMESTAMPTZ,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+        "id" varchar(36) NOT NULL,
+        "user_id" varchar(36) NOT NULL,
+        "purpose" varchar(32) NOT NULL,
+        "token_hash" varchar(64) NOT NULL,
+        "expires_at" datetime NOT NULL,
+        "target_email" varchar(320),
+        "consumed_at" datetime,
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "PK_auth_tokens" PRIMARY KEY ("id"),
         CONSTRAINT "FK_auth_tokens_user" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE
       )
@@ -215,13 +208,13 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "job_runs" (
-        "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-        "job_type" character varying(64) NOT NULL,
-        "partition_key" character varying(256) NOT NULL,
-        "run_key" character varying(256) NOT NULL,
-        "status" character varying(16) NOT NULL DEFAULT 'pending',
-        "completed_at" TIMESTAMPTZ,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+        "id" varchar(36) NOT NULL,
+        "job_type" varchar(64) NOT NULL,
+        "partition_key" varchar(256) NOT NULL,
+        "run_key" varchar(256) NOT NULL,
+        "status" varchar(16) NOT NULL DEFAULT 'pending',
+        "completed_at" datetime,
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "PK_job_runs" PRIMARY KEY ("id"),
         CONSTRAINT "uq_job_runs_ledger" UNIQUE ("job_type", "partition_key", "run_key")
       )
@@ -229,18 +222,17 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "sse_outbox" (
-        "id" bigserial NOT NULL,
-        "user_id" uuid NOT NULL,
-        "event_type" character varying(64) NOT NULL,
-        "payload" jsonb NOT NULL,
-        "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-        "published_at" TIMESTAMPTZ,
-        CONSTRAINT "PK_sse_outbox" PRIMARY KEY ("id"),
+        "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        "user_id" varchar(36) NOT NULL,
+        "event_type" varchar(64) NOT NULL,
+        "payload" text NOT NULL,
+        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
+        "published_at" datetime,
         CONSTRAINT "FK_sse_outbox_user" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE
       )
     `);
     await queryRunner.query(
-      `CREATE INDEX "IDX_sse_outbox_publish" ON "sse_outbox" ("published_at" NULLS FIRST, "id")`,
+      `CREATE INDEX "IDX_sse_outbox_publish" ON "sse_outbox" ("published_at", "id")`,
     );
     await queryRunner.query(
       `CREATE INDEX "IDX_sse_outbox_user_id" ON "sse_outbox" ("user_id", "id")`,
@@ -248,9 +240,9 @@ export class InitialSchema1732896000000 implements MigrationInterface {
 
     await queryRunner.query(`
       CREATE TABLE "series_skipped_occurrences" (
-        "series_id" uuid NOT NULL,
+        "series_id" varchar(36) NOT NULL,
         "occurrence_key" text NOT NULL,
-        "skipped_at" TIMESTAMPTZ NOT NULL,
+        "skipped_at" datetime NOT NULL,
         CONSTRAINT "PK_series_skipped_occurrences" PRIMARY KEY ("series_id", "occurrence_key")
       )
     `);

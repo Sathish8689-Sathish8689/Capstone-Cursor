@@ -63,6 +63,7 @@ export class ReminderDueJob {
               id: notification.id,
               type: notification.type,
               taskId: task.id,
+              title: `Reminder due: ${task.title}`,
             },
           }),
         );

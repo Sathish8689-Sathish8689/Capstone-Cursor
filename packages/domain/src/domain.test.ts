@@ -8,8 +8,11 @@ import {
   addCivilDays,
   canMaterializeOccurrence,
   dayBefore,
+  isFutureOrSelectedOccurrence,
   materializeNextOccurrences,
   occurrenceKeyFromDueDate,
+  planThisAndFutureDelete,
+  resolveThisAndFutureDueIdentity,
 } from './recurrence';
 import { isOverdue, overdueCutoffUtc, reminderOffsetFromDueMinutes } from './overdue';
 import { isPasswordLengthValid, PASSWORD_MIN_LENGTH } from './password';
@@ -141,6 +144,94 @@ describe('recurrence skip registry', () => {
   it('dayBefore and occurrence key helpers', () => {
     assert.equal(dayBefore('2026-12-01'), '2026-11-30');
     assert.equal(occurrenceKeyFromDueDate('2026-12-01'), '2026-12-01');
+  });
+
+  it('this-and-future includes selected and later dates only', () => {
+    assert.equal(isFutureOrSelectedOccurrence('2026-11-28', '2026-11-29'), false);
+    assert.equal(isFutureOrSelectedOccurrence('2026-11-29', '2026-11-29'), true);
+    assert.equal(isFutureOrSelectedOccurrence('2026-11-30', '2026-11-29'), true);
+  });
+
+  it('this-and-future keeps previously modified future due dates', () => {
+    const selected = resolveThisAndFutureDueIdentity({
+      isSelectedOccurrence: true,
+      editedDueDate: '2026-11-29',
+      existingDueDate: '2026-11-29',
+      existingOccurrenceKey: '2026-11-29',
+    });
+    assert.deepEqual(selected, {
+      dueDate: '2026-11-29',
+      occurrenceKey: '2026-11-29',
+    });
+
+    const previouslyModifiedFuture = resolveThisAndFutureDueIdentity({
+      isSelectedOccurrence: false,
+      editedDueDate: '2026-11-29',
+      existingDueDate: '2026-11-30',
+      existingOccurrenceKey: '2026-11-30',
+    });
+    assert.deepEqual(previouslyModifiedFuture, {
+      dueDate: '2026-11-30',
+      occurrenceKey: '2026-11-30',
+    });
+  });
+
+  it('this-and-future delete truncates end date and skips all later keys', () => {
+    const plan = planThisAndFutureDelete({
+      selectedDueDate: '2026-11-30',
+      existingOccurrenceKeys: [
+        '2026-11-29',
+        '2026-11-30',
+        '2026-12-01',
+        '2026-12-02',
+      ],
+      previousRecurrenceEndDate: '2026-12-02',
+    });
+
+    assert.equal(plan.recurrenceEndDateForRemaining, '2026-11-29');
+    assert.deepEqual(plan.occurrenceKeysToDelete, [
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+    ]);
+    assert.deepEqual(plan.skipOccurrenceKeys, [
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+    ]);
+
+    const regenerated = materializeNextOccurrences({
+      frequency: 'daily',
+      interval: 1,
+      weekdays: null,
+      endDate: plan.recurrenceEndDateForRemaining,
+      fromDueDate: '2026-11-29',
+      existingOccurrenceKeys: new Set(['2026-11-29']),
+      skippedOccurrenceKeys: new Set(plan.skipOccurrenceKeys),
+      horizonDate: '2026-12-10',
+    });
+    assert.deepEqual(regenerated, []);
+  });
+
+  it('this-and-future delete normalizes Date-valued civil fields', () => {
+    const plan = planThisAndFutureDelete({
+      selectedDueDate: new Date('2026-11-30T00:00:00.000Z'),
+      existingOccurrenceKeys: [
+        new Date('2026-11-29T00:00:00.000Z'),
+        new Date('2026-11-30T00:00:00.000Z'),
+        new Date('2026-12-01T00:00:00.000Z'),
+        new Date('2026-12-02T00:00:00.000Z'),
+      ],
+      previousRecurrenceEndDate: new Date('2026-12-02T00:00:00.000Z'),
+    });
+
+    assert.equal(plan.recurrenceEndDateForRemaining, '2026-11-29');
+    assert.deepEqual(plan.occurrenceKeysToDelete, [
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+    ]);
+    assert.ok(isFutureOrSelectedOccurrence(new Date('2026-12-01T00:00:00.000Z'), '2026-11-30'));
   });
 });
 

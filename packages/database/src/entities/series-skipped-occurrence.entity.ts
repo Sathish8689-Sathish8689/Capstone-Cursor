@@ -8,6 +8,6 @@ export class SeriesSkippedOccurrenceEntity {
   @PrimaryColumn({ name: 'occurrence_key', type: 'text' })
   occurrenceKey!: string;
 
-  @Column({ name: 'skipped_at', type: 'timestamptz' })
+  @Column({ name: 'skipped_at', type: 'datetime' })
   skippedAt!: Date;
 }

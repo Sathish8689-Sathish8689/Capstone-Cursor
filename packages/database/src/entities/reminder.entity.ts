@@ -21,7 +21,7 @@ export class ReminderEntity {
   @JoinColumn({ name: 'task_id' })
   task!: TaskEntity;
 
-  @Column({ name: 'remind_at', type: 'timestamptz' })
+  @Column({ name: 'remind_at', type: 'datetime' })
   remindAt!: Date;
 
   @Column({ name: 'offset_from_due_minutes', type: 'int' })

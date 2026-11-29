@@ -1,6 +1,6 @@
 # Production encryption checklist (WU-23 / DR-19 / NFR-01)
 
-Use this checklist before promoting the Task Management stack to a production-like environment. Do **not** treat Path-1 local (no Postgres/SMTP/MinIO) as production-ready.
+Use this checklist before promoting the Task Management stack to a production-like environment. Local SQLite plus ConsoleMailer and disk uploads are the development runtime. They are not the production mail or object-storage configuration.
 
 ## Transport
 
@@ -11,14 +11,14 @@ Use this checklist before promoting the Task Management stack to a production-li
 
 ## At rest
 
-- [ ] PostgreSQL data volume encrypted (cloud disk encryption or LUKS/BitLocker equivalent)
+- [ ] SQLite database file stored on an encrypted volume (cloud disk encryption or LUKS/BitLocker equivalent)
 - [ ] Object storage (MinIO/S3) server-side encryption enabled for profile pictures
 - [ ] Local `.data/uploads` **not** used in production (switch to MinIO adapter)
 - [ ] Database backups encrypted and access-controlled
 
 ## Secrets
 
-- [ ] `DATABASE_URL`, SMTP credentials, MinIO keys, and session secrets stored in a secret manager (not committed)
+- [ ] `SQLITE_PATH`, SMTP credentials, MinIO keys, and session secrets stored in a secret manager (not committed)
 - [ ] `.env` / Compose secrets rotated from placeholders in `.env.example`
 - [ ] Argon2id parameters reviewed for production hardware
 - [ ] Auth tokens stored as SHA-256 hashes only (already implemented)

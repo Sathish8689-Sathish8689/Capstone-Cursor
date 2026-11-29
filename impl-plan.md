@@ -43,9 +43,9 @@ This document is the approved Step 4 plan. It records mandatory design decisions
 | Client | React + TypeScript (Vite SPA) |
 | API | NestJS (N-layered) |
 | Worker | NestJS worker |
-| DB | PostgreSQL |
-| Objects | MinIO (S3-compatible) |
-| Sync | SSE + PostgreSQL transactional outbox |
+| DB | SQLite via Node.js built-in `node:sqlite` (AD-16; supersedes PostgreSQL) |
+| Objects | MinIO (S3-compatible); local disk adapter until MinIO is used |
+| Sync | SSE + SQLite transactional outbox |
 | Mail | SMTP auth-only (password reset, email-change) |
 | Auth | Argon2id; HTTP-only Secure cookies; CSRF; rate limits |
 | Deploy | Docker Compose |
@@ -690,7 +690,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 | DR-14 | UI IA: Auth, List, Calendar, Dashboard, Archive, Profile, Preferences, Shell |
 | DR-15 | Appearance revert + 409 conflict review/retry UX |
 | DR-16 | Worker tick 15 s; reclaim `running` > 5 min when still idempotent |
-| DR-17 | `pg_trgm` for search |
+| DR-17 | Case-insensitive search in the application read model. SQLite has no `pg_trgm`; owner/archive/due/status/priority/category indexes remain |
 | DR-18 | Unique `(owner_id, lower(trim(name)))` on categories |
 | DR-19 | Prod encryption checklist in deploy docs (Step 5) |
 | DR-20 | `SameSite=Lax` |
@@ -761,7 +761,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 | SSE gaps / lost events | Transactional outbox; id-based replay; `sync.full_refresh` (§3.6); WU-15 tests |
 | Session immortal via SSE | Activity deny-list §5.1; WU-03 tests |
 | CSRF missed on upload | Multipart still requires CSRF; WU-13 test |
-| Search/perf at 1k tasks | `pg_trgm` + indexes; WU-22 |
+| Search/perf at 1k tasks | Application filter + SQLite indexes; WU-22 measurement still deferred |
 | TZ/overdue errors | Civil date model §3.5; shared domain helper tests |
 
 ---
@@ -879,3 +879,12 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 | Preserve baselines | In force |
 | Start Step 5 | Blocked until human instructs |
 | Commit / push | Not performed |
+
+---
+
+## 13. Change history
+
+| Date | Change | Approval |
+| --- | --- | --- |
+| 2026-11-29 | Initial Step 4 plan. Database is PostgreSQL. DR-17 selects `pg_trgm`. | Human approval recorded in §12 |
+| 2026-11-29 | Persistence changed to SQLite through Node.js `node:sqlite`. File is created on startup and migrations run automatically. Search no longer depends on `pg_trgm`. Security controls (Argon2id, CSRF, sessions, ownership, hashed tokens, rate limits) are unchanged. | Human approved the PostgreSQL → SQLite switch in the same turn as this update |
