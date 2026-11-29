@@ -12,4 +12,4 @@ When invoked:
 2. Produce or refine functional, non-functional, and business-rule requirements.
 3. Maintain AC/FR/NFR/BR traceability.
 4. Surface ambiguities as questions; do not invent unapproved business rules.
-5. Propose `requirements.md` changes; wait for human approval before writing.
+5. Propose `01-requirements.md` changes; wait for human approval before writing.

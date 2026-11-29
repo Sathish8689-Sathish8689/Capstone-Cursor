@@ -1,6 +1,6 @@
 ---
 name: 03-sdlc-design-review
-description: Step 3 Design Review — critique design vs approved architecture/requirements; produce design-review.md after approval.
+description: Step 3 Design Review — critique design vs approved architecture/requirements; produce 03-design-review.md after approval.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## Instructions
 
-1. Read `requirements.md` and `architecture.md` (do not rewrite baselines).
+1. Read `01-requirements.md` and `02-architecture.md` (do not rewrite baselines).
 2. Review API/UI/domain design gaps, risks, and alignment.
-3. Propose **`design-review.md`**; wait for human approval before writing.
+3. Propose **`03-design-review.md`**; wait for human approval before writing.
 4. Do not start Implementation Planning unless instructed.

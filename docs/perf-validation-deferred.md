@@ -33,4 +33,4 @@ npm run migration:run
 # Seed ~1000 tasks for a test user, then measure list/search/save and SSE lag.
 ```
 
-Record results in Step 7 `verify-report.md`. Until then, WU-22 is **deferred** (documentation only).
+Record results in Step 7 `07-verify-report.md`. Until then, WU-22 is **deferred** (documentation only).

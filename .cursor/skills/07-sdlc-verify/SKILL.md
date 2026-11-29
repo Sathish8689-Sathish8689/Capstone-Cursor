@@ -1,6 +1,6 @@
 ---
 name: 07-sdlc-verify
-description: Step 7 Verify — run or document checks against ACs; produce verify-report.md after approval.
+description: Step 7 Verify — run or document checks against ACs; produce 07-verify-report.md after approval.
 disable-model-invocation: true
 ---
 
@@ -14,5 +14,5 @@ disable-model-invocation: true
 
 1. Verify against AC-01–AC-17 and critical FR/NFR from the plan.
 2. Capture commands, results, and gaps.
-3. Propose **`verify-report.md`**; wait for human approval before writing.
+3. Propose **`07-verify-report.md`**; wait for human approval before writing.
 4. Do not create a PR unless Step 8 is explicitly requested.

@@ -1,6 +1,6 @@
 ---
 name: 05-sdlc-implementation
-description: Step 5 Implementation — build per approved impl-plan.md; preserve baselines; HITL for scope.
+description: Step 5 Implementation — build per approved 04-impl-plan.md; preserve baselines; HITL for scope.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## Instructions
 
-1. Implement only the human-approved scope from `impl-plan.md`.
-2. Follow `architecture.md` stack and security decisions.
-3. Do not edit `requirements.md` / `architecture.md` without explicit approval + baseline marker.
+1. Implement only the human-approved scope from `04-impl-plan.md`.
+2. Follow `02-architecture.md` stack and security decisions.
+3. Do not edit `01-requirements.md` / `02-architecture.md` (or legacy `requirements.md` / `architecture.md`) without explicit approval + baseline marker.
 4. Do not open a PR; stop when the scoped unit is done unless asked to continue.

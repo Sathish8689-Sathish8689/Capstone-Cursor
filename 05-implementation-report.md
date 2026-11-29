@@ -7,7 +7,7 @@
 | Report date | 2026-11-29 |
 | Step 5 status | **Finalized for commit/push readiness** (awaiting explicit human commit + push) |
 | Shell | Native Windows PowerShell 5.1 (Docker / WSL not invoked) |
-| Baselines | `requirements.md` preserved. `architecture.md`, `design-review.md`, and `impl-plan.md` updated 2026-11-29 for AD-16 with change history |
+| Baselines | `01-requirements.md` preserved. `02-architecture.md`, `03-design-review.md`, and `04-impl-plan.md` updated 2026-11-29 for AD-16 with change history |
 | Next phase | Step 6 — Review — **not started** (awaits explicit human go-ahead) |
 
 This report consolidates WU-01–WU-23 status, SQLite architecture (AD-16), post-implementation fixes, local and live validation (including `LIVE_PASS`), deferred tests, git hygiene, and requirements / AC traceability under Path-1 constraints (no Docker, WSL, or additional system-level installations).
@@ -41,7 +41,7 @@ Startup creates the SQLite database and runs migrations. `GET /api/health` repor
 | Jobs ledger | Worker writes `job_runs` / materialize / reminder / overdue against the same file |
 | Compose | `docker-compose.yml` retained for optional later stack; **not** the approved local Path-1 runtime |
 
-Approved baseline docs updated with change history: `architecture.md`, `design-review.md`, `impl-plan.md`. `requirements.md` was not rewritten.
+Approved baseline docs updated with change history: `02-architecture.md`, `03-design-review.md`, `04-impl-plan.md`. `01-requirements.md` was not rewritten.
 
 ---
 
@@ -49,7 +49,7 @@ Approved baseline docs updated with change history: `architecture.md`, `design-r
 
 | ID | Work unit | Status | Evidence (primary) | Done-when notes |
 | --- | --- | --- | --- | --- |
-| WU-00 | Plan on disk | Approved baseline | `impl-plan.md` | Present |
+| WU-00 | Plan on disk | Approved baseline | `04-impl-plan.md` | Present |
 | WU-01 | Compose + monorepo scaffold | **Conditionally approved** | `apps/*`, `docker-compose.yml`, `docker/`, root `package.json` | Local Node OK; Compose stack validation deferred |
 | WU-02 | Schema / migrations / TypeORM | Implemented for SQLite | `packages/database/**`, Nest `DatabaseModule` | Startup migration applied `InitialSchema1732896000000` on `.data/task-management.sqlite` |
 | WU-03 | Auth, sessions, CSRF, rate limits, activity | Implemented | `apps/api/src/auth/**` (activity bump in `SessionGuard` + `session-activity.ts`; Step 6 CR-01 fix) | Live login verified after API restart (smoke account); activity refresh unit-tested |
@@ -230,14 +230,14 @@ Full matrix: `docs/deferred-runtime-tests.md`.
 | B-02 | SMTP not verified | Blocks WU-04 “SMTP path verified” done-when | Provide SMTP or keep ConsoleMailer until Compose Mailpit |
 | B-03 | MinIO not running | Blocks production-like object storage tests | Compose MinIO later; local disk acceptable Path-1 |
 | B-04 | Compose not validated | Blocks full “stack healthy” for WU-01 | Authorize Docker Desktop later |
-| B-05 | Step 6 not authorized | Review / `review.md` not started | Explicit human `/sdlc-06-review` (or equivalent) |
+| B-05 | Step 6 not authorized | Review / `06-review.md` not started | Explicit human `/sdlc-06-review` (or equivalent) |
 | B-07 | Commit/push gated | Step 5 tree ready but not committed | Explicit human request to commit, then separately to push |
 
 ---
 
 ## 9. Requirements / AC / NFR traceability
 
-Mapping derived from approved `impl-plan.md` §6 / §8. **Implementation** = code/docs present under Path-1. **Verified** = exercised by feasible local tests, live spot-checks, or deferred.
+Mapping derived from approved `04-impl-plan.md` §6 / §8. **Implementation** = code/docs present under Path-1. **Verified** = exercised by feasible local tests, live spot-checks, or deferred.
 
 ### 9.1 Acceptance criteria
 
@@ -304,7 +304,7 @@ Observed at **2026-11-29T21:51+05:30**. **No commit or push** was performed.
 
 ### 10.1 Working tree (source/docs ready to stage when asked)
 
-Modified tracked paths include: apps (API/web/worker), `packages/database`, `packages/domain`, baselines (`architecture.md`, `design-review.md`, `impl-plan.md`), `implementation-report.md`, `README.md`, `.env.example`, `docker-compose.yml`, docs, session state.
+Modified tracked paths include: apps (API/web/worker), `packages/database`, `packages/domain`, baselines (`02-architecture.md`, `03-design-review.md`, `04-impl-plan.md`), `05-implementation-report.md`, `README.md`, `.env.example`, `docker-compose.yml`, docs, session state.
 
 Untracked source (should be included in a future commit):
 
@@ -343,7 +343,7 @@ Checks:
 
 ### 10.3 Suitable for future commit (when human requests)
 
-Source and docs only, for example: `apps/`, `packages/`, `docs/`, `docker/`, `docker-compose.yml`, root manifests, `.gitignore`, `.env.example`, `README.md`, `AGENTS.md`, `implementation-report.md`, approved baselines (`architecture.md`, `design-review.md`, `impl-plan.md`). Do **not** stage `.data/`, SQLite files, `.env`, `dist/`, or `node_modules/`.
+Source and docs only, for example: `apps/`, `packages/`, `docs/`, `docker/`, `docker-compose.yml`, root manifests, `.gitignore`, `.env.example`, `README.md`, `AGENTS.md`, `05-implementation-report.md`, approved baselines (`02-architecture.md`, `03-design-review.md`, `04-impl-plan.md`). Do **not** stage `.data/`, SQLite files, `.env`, `dist/`, or `node_modules/`.
 
 ---
 
@@ -351,11 +351,11 @@ Source and docs only, for example: `apps/`, `packages/`, `docs/`, `docker/`, `do
 
 | Action | Status |
 | --- | --- |
-| Modify `requirements.md` | **Not done** |
-| Update `architecture.md`, `design-review.md`, `impl-plan.md` for AD-16 | **Done**, with change history |
+| Modify `01-requirements.md` | **Not done** |
+| Update `02-architecture.md`, `03-design-review.md`, `04-impl-plan.md` for AD-16 | **Done**, with change history |
 | `git commit` | **Not done** (awaiting explicit human request) |
 | `git push` | **Not done** |
-| Step 6 Review (`review.md`) | **Not started** |
+| Step 6 Review (`06-review.md`) | **Not started** |
 | Step 7 Verify / Step 8 PR | **Not started** |
 | Database reset / wipe | **Not done** — user data preserved |
 

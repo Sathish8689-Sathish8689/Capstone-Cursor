@@ -4,11 +4,11 @@
 | --- | --- |
 | Project | Task Management Application |
 | SDLC phase | Step 6 — Review |
-| Document | `review.md` (AGENTS.md Step 6 artifact) |
+| Document | `06-review.md` (AGENTS.md Step 6 artifact) |
 | Review date | 2026-11-29 |
 | Remediation date | 2026-11-29 |
 | Reviewers | `06-code-reviewer`, `06-security-auditor` (readonly) |
-| Baselines | `requirements.md`, `architecture.md` (incl. AD-16 / §18), `design-review.md`, `impl-plan.md`, `implementation-report.md` |
+| Baselines | `01-requirements.md`, `02-architecture.md` (incl. AD-16 / §18), `03-design-review.md`, `04-impl-plan.md`, `05-implementation-report.md` |
 | Status | **Must-fix remediated** — awaiting human approval before commit/push or Step 7 |
 | Verdict | **Pass with remaining should-fix / nice-to-have** |
 
@@ -113,7 +113,7 @@ These were **not** changed in the must-fix remediation. Track for a later fix pa
 | ID | Coverage | Notes |
 | --- | --- | --- |
 | FR-04 / NFR-09 | **Remediated in code + unit tests** | Timed live inactivity matrix still recommended in Step 7 |
-| AC-01–AC-17 | Partial / deferred as before | See `implementation-report.md`; E2E/perf/a11y still open |
+| AC-01–AC-17 | Partial / deferred as before | See `05-implementation-report.md`; E2E/perf/a11y still open |
 | AD-16 | Covered | Unchanged by this remediation |
 | NFR-02 (tokens in logs) | **Remediated** for ConsoleMailer | SMTP Path-1 still deferred |
 
@@ -149,7 +149,7 @@ These were **not** changed in the must-fix remediation. Track for a later fix pa
 
 | Item | Status |
 | --- | --- |
-| Step 6 review artifact | `review.md` (AGENTS.md name) |
+| Step 6 review artifact | `06-review.md` (AGENTS.md name) |
 | Must-fix CR-01 / SEC-01 / SEC-02 | **Fixed + unit-tested** |
 | Remaining should-fix / nice-to-have | Documented open (above) |
 | Commit / push | **Not started** — await explicit human request |
@@ -162,4 +162,4 @@ These were **not** changed in the must-fix remediation. Track for a later fix pa
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Initial Step 6 code + security review (`code-review.md`). |
-| 2026-11-29 | Must-fix remediated; regression tests added; artifact renamed/aligned to `review.md`; remaining should-fix documented. |
+| 2026-11-29 | Must-fix remediated; regression tests added; artifact renamed/aligned to `06-review.md`; remaining should-fix documented. |

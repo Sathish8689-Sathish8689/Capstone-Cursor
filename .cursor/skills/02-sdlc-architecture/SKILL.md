@@ -1,6 +1,6 @@
 ---
 name: 02-sdlc-architecture
-description: Step 2 Architecture — stack, diagrams, security, deployment with HITL approval before writing architecture.md.
+description: Step 2 Architecture — stack, diagrams, security, deployment with HITL approval before writing 02-architecture.md.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## Instructions
 
-1. Read approved `requirements.md`.
+1. Read approved `01-requirements.md`.
 2. Propose stack, containers, data flow, security, Compose deployment, decisions, traceability.
-3. Wait for human approval before writing `architecture.md`.
+3. Wait for human approval before writing `02-architecture.md`.
 4. Do not start Step 3 unless explicitly instructed.

@@ -4,18 +4,19 @@
 
 - **Title:** Task Management Application
 - **Approach:** Agentic SDLC Pipeline on Cursor
-- **Approved baselines (preserve):** `requirements.md` (Step 1), `architecture.md` (Step 2)
+- **Approved baselines (preserve):** `01-requirements.md` (Step 1), `02-architecture.md` (Step 2)
+- **Dual-name baseline protection:** old leaves `requirements.md` / `architecture.md` remain hook-protected against accidental recreation
 
 ## Eight steps
 
-1. Requirements → `requirements.md`
-2. Architecture → `architecture.md`
-3. Design Review → `design-review.md`
-4. Implementation Planning → `impl-plan.md`
-5. Implementation → application code
-6. Review → `review.md`
-7. Verify → `verify-report.md`
-8. PR Using Agentic SDLC → pull request
+1. Requirements → `01-requirements.md`
+2. Architecture → `02-architecture.md`
+3. Design Review → `03-design-review.md`
+4. Implementation Planning → `04-impl-plan.md`
+5. Implementation → application code + `05-implementation-report.md`
+6. Review → `06-review.md`
+7. Verify → `07-verify-report.md`
+8. PR Using Agentic SDLC → pull request + `08-pr-evidence.md` (indexes nested canonical evidence)
 
 ## Orchestrator (preferred entry)
 

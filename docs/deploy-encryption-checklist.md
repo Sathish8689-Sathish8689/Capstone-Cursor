@@ -33,4 +33,4 @@ Use this checklist before promoting the Task Management stack to a production-li
 
 ## Verification evidence
 
-Record date, environment name, and who signed off. Link from Step 7 `verify-report.md` when available.
+Record date, environment name, and who signed off. Link from Step 7 `07-verify-report.md` when available.

@@ -15,7 +15,7 @@ disable-model-invocation: true
 | Source | Role |
 | --- | --- |
 | `.cursor-template/docs/work/active/sdlc-pipeline/PIPELINE_STATE.md` | **Authority** for current step / status |
-| Step deliverables (`requirements.md` … `verify-report.md`, PR evidence) | Evidence for seeding and resume |
+| Step deliverables (`01-requirements.md` … `07-verify-report.md`, `08-pr-evidence.md`) | Evidence for seeding and resume |
 | Historical `SESSION_STATE.md` under work units | Historical only; see `RECONCILE.md` |
 | `/sdlc-0N-*` + `0N` skills/agents | Step workers (unchanged) |
 
@@ -54,14 +54,14 @@ Same as `resume`, but only advances one gate/proposal. Requires explicit human g
 
 | Step | Command | Skill | Agent(s) | Artifact |
 | --- | --- | --- | --- | --- |
-| 1 | `/sdlc-01-requirements` | `01-sdlc-requirements` | `01-ba-requirements` | `requirements.md` |
-| 2 | `/sdlc-02-architecture` | `02-sdlc-architecture` | `02-solution-architect` | `architecture.md` |
-| 3 | `/sdlc-03-design-review` | `03-sdlc-design-review` | `03-design-reviewer` | `design-review.md` |
-| 4 | `/sdlc-04-impl-planning` | `04-sdlc-impl-planning` | `04-impl-planner` | `impl-plan.md` |
-| 5 | `/sdlc-05-implementation` | `05-sdlc-implementation` | `05-fullstack-implementer` | app code + `implementation-report.md` |
-| 6 | `/sdlc-06-review` | `06-sdlc-review` | `06-code-reviewer`, `06-security-auditor` | `review.md` |
-| 7 | `/sdlc-07-verify` | `07-sdlc-verify` | `07-verifier` | `verify-report.md` |
-| 8 | `/sdlc-08-pr` | `08-sdlc-pr` | `08-pr-agent` | PR + `pr-evidence.md` |
+| 1 | `/sdlc-01-requirements` | `01-sdlc-requirements` | `01-ba-requirements` | `01-requirements.md` |
+| 2 | `/sdlc-02-architecture` | `02-sdlc-architecture` | `02-solution-architect` | `02-architecture.md` |
+| 3 | `/sdlc-03-design-review` | `03-sdlc-design-review` | `03-design-reviewer` | `03-design-review.md` |
+| 4 | `/sdlc-04-impl-planning` | `04-sdlc-impl-planning` | `04-impl-planner` | `04-impl-plan.md` |
+| 5 | `/sdlc-05-implementation` | `05-sdlc-implementation` | `05-fullstack-implementer` | app code + `05-implementation-report.md` |
+| 6 | `/sdlc-06-review` | `06-sdlc-review` | `06-code-reviewer`, `06-security-auditor` | `06-review.md` |
+| 7 | `/sdlc-07-verify` | `07-sdlc-verify` | `07-verifier` | `07-verify-report.md` |
+| 8 | `/sdlc-08-pr` | `08-sdlc-pr` | `08-pr-agent` | PR + `08-pr-evidence.md` (indexes nested canonical) |
 
 ## Prerequisites (block if unmet)
 
@@ -70,11 +70,11 @@ Same as `resume`, but only advances one gate/proposal. Requires explicit human g
 | 1 | — |
 | 2 | Step 1 artifact exists and is Approved |
 | 3 | Steps 1–2 approved; do not rewrite baselines |
-| 4 | `design-review.md` present (Conditional Pass or better) |
-| 5 | `impl-plan.md` Approved; DR-01–DR-08 resolved at plan level |
+| 4 | `03-design-review.md` present (Conditional Pass or better) |
+| 5 | `04-impl-plan.md` Approved; DR-01–DR-08 resolved at plan level |
 | 6 | Implementation evidence present |
-| 7 | `review.md` present; must-fix closed |
-| 8 | `verify-report.md` Approved |
+| 7 | `06-review.md` present; must-fix closed |
+| 8 | `07-verify-report.md` Approved |
 
 On failure: set step `blocked` in `PIPELINE_STATE.md` (when writes allowed), report gaps, **do not** invent work.
 
@@ -84,14 +84,15 @@ On failure: set step `blocked` in `PIPELINE_STATE.md` (when writes allowed), rep
 2. Do not advance to step N+1 without explicit human go-ahead.
 3. Commit / push / PR create / merge are independent gates; never imply them from step completion.
 4. Baseline edits require naming the file + `.cursor/approvals/baseline-write.ok`.
+5. Dual-name baseline protection: `requirements.md` / `01-requirements.md` and `architecture.md` / `02-architecture.md` remain gated.
 
 ## Resume seeding rules
 
 Prefer on-disk evidence:
 
 - Approved headers / approval §§ in deliverables
-- `verify-report.md` Status Approved
-- `.cursor-template/docs/work/active/step8-pr/pr-evidence.md` for PR #1
+- `07-verify-report.md` Status Approved
+- `08-pr-evidence.md` (root index) and `.cursor-template/docs/work/active/step8-pr/pr-evidence.md` (canonical) for PR #1
 
 Do not treat stale “awaiting approval” lines in historical SESSION_STATE as authoritative when later evidence shows completion.
 

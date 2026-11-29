@@ -7,12 +7,12 @@
 | Status | Approved |
 | Approval date | 2026-11-29 |
 | Approved by | Human reviewer |
-| Baselines | Approved `requirements.md` (R1–R14); approved `architecture.md` (V1–V13) |
-| Design input | Approved `design-review.md` (Conditional Pass; DR-01–DR-25) |
+| Baselines | Approved `01-requirements.md` (R1–R14); approved `02-architecture.md` (V1–V13) |
+| Design input | Approved `03-design-review.md` (Conditional Pass; DR-01–DR-25) |
 | Planner role | Implementation Planner (`04-impl-planner`) |
 | Next phase | Step 5 — Implementation — **not started** (awaits explicit human instruction) |
 
-This document is the approved Step 4 plan. It records mandatory design decisions (including DR-01–DR-08), work breakdown, risks, complete DTO contracts, AC→test mapping, and tracking for all 25 design-review findings. It does **not** rewrite `requirements.md` or `architecture.md`. It does **not** authorize application code, commit, push, or Step 5.
+This document is the approved Step 4 plan. It records mandatory design decisions (including DR-01–DR-08), work breakdown, risks, complete DTO contracts, AC→test mapping, and tracking for all 25 design-review findings. It does **not** rewrite `01-requirements.md` or `02-architecture.md`. It does **not** authorize application code, commit, push, or Step 5.
 
 **Human approval notes (2026-11-29):** Approve with minor edits — clarify DELETE/action version handling; prevent deleted recurring occurrences from regenerating; ensure reliable SSE replay; include complete DTOs and AC-01–AC-17 test mapping; track all 25 design findings; resolve DR-01–DR-08 at planning level before implementation; preserve baselines; keep hooks deferred; no commit/push/Step 5.
 
@@ -27,7 +27,7 @@ This document is the approved Step 4 plan. It records mandatory design decisions
 | Produce work units, risks, verification | **Done** — §5–§7 |
 | Complete DTO catalog | **Done** — §4 |
 | AC-01–AC-17 test mapping | **Done** — §8 |
-| Preserve `requirements.md` / `architecture.md` | In force |
+| Preserve `01-requirements.md` / `02-architecture.md` | In force |
 | Hooks changes | Deferred (unchanged) |
 | Write application code (Step 5) | Blocked until explicit human go-ahead |
 | Commit / push | Not performed; not authorized by this approval |
@@ -50,7 +50,7 @@ This document is the approved Step 4 plan. It records mandatory design decisions
 | Auth | Argon2id; HTTP-only Secure cookies; CSRF; rate limits |
 | Deploy | Docker Compose |
 
-Out-of-scope items remain as in `requirements.md` §4.2 (DR-25).
+Out-of-scope items remain as in `01-requirements.md` §4.2 (DR-25).
 
 ---
 
@@ -725,7 +725,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 
 | ID | Work unit | Depends on | Traces | Done when |
 | --- | --- | --- | --- | --- |
-| WU-00 | This plan approved and on disk | Human approval | DR-01–25 | `impl-plan.md` present |
+| WU-00 | This plan approved and on disk | Human approval | DR-01–25 | `04-impl-plan.md` present |
 | WU-01 | Compose + monorepo scaffold | WU-00 | AD-01, AD-10 | Stack healthy |
 | WU-02 | Schema/migrations including `series_skipped_occurrences`, versions, outbox, jobs | WU-01 | §3.3, architecture §6 | Migrate clean |
 | WU-03 | Auth, sessions, CSRF, rate limits, activity taxonomy | WU-02 | FR-01–04, DR-07 | Auth tests green |
@@ -798,7 +798,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 | E2E | Register→CRUD→archive→restore; reset password; appearance sync; calendar pre-fill; conflict retry |
 | Perf | Architecture §8.3 |
 | A11y | WCAG 2.2 AA checklist |
-| Step 7 | `verify-report.md` reuses this matrix; DR-21 browser evidence |
+| Step 7 | `07-verify-report.md` reuses this matrix; DR-21 browser evidence |
 
 ---
 
@@ -852,7 +852,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 ## 11. Explicit non-goals
 
 - No application code in Step 4  
-- No modifications to `requirements.md` or `architecture.md`  
+- No modifications to `01-requirements.md` or `02-architecture.md`  
 - No commit or push from this step  
 - No Step 5 until explicit human instruction  
 - No hooks enablement/changes (deferred)  
@@ -866,7 +866,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 | --- | --- |
 | Prior proposal | Chat Step 4 implementation-plan proposal |
 | Human decision | Approve with minor edits (DELETE/action version; recurrence anti-regen; reliable SSE replay; complete DTOs; AC-01–17 mapping; all 25 findings; DR-01–08 resolved at plan level) |
-| Document | `impl-plan.md` (this file) |
+| Document | `04-impl-plan.md` (this file) |
 | Baselines | Preserved |
 | Hooks | Deferred |
 | Git | No commit or push |
@@ -874,7 +874,7 @@ Stable codes (DR-22) include: `VALIDATION_FAILED`, `UNAUTHORIZED`, `FORBIDDEN`, 
 
 | Gate | Status |
 | --- | --- |
-| Write `impl-plan.md` | Done on approval |
+| Write `04-impl-plan.md` | Done on approval |
 | DR-01–DR-08 planning resolution | Done |
 | Preserve baselines | In force |
 | Start Step 5 | Blocked until human instructs |

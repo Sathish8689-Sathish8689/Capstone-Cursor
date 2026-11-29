@@ -26,11 +26,19 @@ foreach ($prop in @('path', 'file_path', 'filePath', 'target_file')) {
   }
 }
 
+# Dual-name protection: old + numbered leaves (prevents unprotected recreation of baselines).
+$baselineLeaves = @(
+  'requirements.md',
+  '01-requirements.md',
+  'architecture.md',
+  '02-architecture.md'
+)
+
 $isBaseline = $false
 foreach ($p in $pathCandidates) {
   if ([string]::IsNullOrWhiteSpace($p)) { continue }
   $leaf = [System.IO.Path]::GetFileName($p)
-  if ($leaf -eq 'requirements.md' -or $leaf -eq 'architecture.md') {
+  if ($baselineLeaves -contains $leaf) {
     $isBaseline = $true
     break
   }

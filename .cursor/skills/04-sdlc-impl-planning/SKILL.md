@@ -1,6 +1,6 @@
 ---
 name: 04-sdlc-impl-planning
-description: Step 4 Implementation Planning — work breakdown, risks, tests; produce impl-plan.md after approval.
+description: Step 4 Implementation Planning — work breakdown, risks, tests; produce 04-impl-plan.md after approval.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## Instructions
 
-1. Read baselines, `design-review.md`, and architecture decisions.
+1. Read baselines, `03-design-review.md`, and architecture decisions.
 2. Produce ordered work units, dependencies, risks, and verification strategy.
-3. Propose **`impl-plan.md`**; wait for human approval before writing.
+3. Propose **`04-impl-plan.md`**; wait for human approval before writing.
 4. Do not implement application code in this step.

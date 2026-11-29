@@ -16,14 +16,14 @@ alwaysApply: true
 
 ## Steps (in order)
 
-1. Requirements → `requirements.md`
-2. Architecture → `architecture.md`
-3. Design Review → `design-review.md`
-4. Implementation Planning → `impl-plan.md`
+1. Requirements → `01-requirements.md`
+2. Architecture → `02-architecture.md`
+3. Design Review → `03-design-review.md`
+4. Implementation Planning → `04-impl-plan.md`
 5. Implementation → code
-6. Review → `review.md`
-7. Verify → `verify-report.md`
-8. PR Using Agentic SDLC → PR
+6. Review → `06-review.md`
+7. Verify → `07-verify-report.md`
+8. PR Using Agentic SDLC → PR + `08-pr-evidence.md`
 
 ## Gates
 

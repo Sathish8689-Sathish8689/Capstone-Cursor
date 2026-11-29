@@ -6,11 +6,11 @@
 | --- | --- |
 | Project | Task Management Application |
 | SDLC phase | Step 7 — Verify |
-| Document | `verify-report.md` (AGENTS.md Step 7 artifact) |
+| Document | `07-verify-report.md` (AGENTS.md Step 7 artifact) |
 | Verification date | 2026-11-29 |
 | Verifier | `07-verifier` |
 | Shell | Native Windows PowerShell (Path-1: no Docker/Compose/WSL invoked) |
-| Baselines | `requirements.md` (AC-01–AC-17); `architecture.md` (AD-16 / §18); `impl-plan.md`; `implementation-report.md`; `review.md`; `docs/deferred-runtime-tests.md`; `docs/perf-validation-deferred.md` |
+| Baselines | `01-requirements.md` (AC-01–AC-17); `02-architecture.md` (AD-16 / §18); `04-impl-plan.md`; `05-implementation-report.md`; `06-review.md`; `docs/deferred-runtime-tests.md`; `docs/perf-validation-deferred.md` |
 | Status | **Approved** — written to repository root; no commit / push / Step 8 |
 | Overall verdict | **Conditional PASS (Path-1)** — all feasible local gates PASSED; full AC/NFR sign-off remains PARTIAL/BLOCKED on deferred runtime/E2E/perf/a11y harnesses; must-fix review items closed; should-fix/nice-to-have remain open |
 
@@ -22,7 +22,7 @@ Step 7 re-ran feasible Path-1 gates on 2026-11-29: `npm run typecheck` PASSED; `
 
 Prior evidence reused: implementation-report `LIVE_PASS` (this-and-future delete, 2026-11-29T21:46–21:47+05:30), health/SPA smoke (2026-11-29T21:51+05:30), and Step 6 must-fix remediation tests (CR-01/SEC-01, SEC-02).
 
-**AC-01–AC-17:** implementation largely present; verification is **PARTIAL** or **BLOCKED** where integration/E2E/perf/a11y remain deferred per Path-1. **No AC marked FAIL** from feasible gates. Outstanding `review.md` should-fix / nice-to-have stay **OPEN** for a later fix pass. Step 8 PR **not started**.
+**AC-01–AC-17:** implementation largely present; verification is **PARTIAL** or **BLOCKED** where integration/E2E/perf/a11y remain deferred per Path-1. **No AC marked FAIL** from feasible gates. Outstanding `06-review.md` should-fix / nice-to-have stay **OPEN** for a later fix pass. Step 8 PR **not started**.
 
 ---
 
@@ -64,10 +64,10 @@ Prior evidence reused: implementation-report `LIVE_PASS` (this-and-future delete
 
 | Evidence | Date | Source | Notes |
 | --- | --- | --- | --- |
-| `LIVE_PASS` this-and-future delete (Vite `:5173` → API `:3000` → SQLite → worker) | 2026-11-29T21:46–21:47+05:30 | `implementation-report.md` §6.4 | FR-24/41; no DB wipe; after-delete only selected earlier occurrence; worker did not rematerialize |
-| Unit gates (typecheck/build/tests) + health/SPA | 2026-11-29T21:51+05:30 | `implementation-report.md` §6.1 | Then: 21 domain + 2 API + 16 web = 39; API suite grew to 7 after Step 6 remediation |
-| Auth login smoke / SPA sign-in / worker materialize / notifications badge | 2026-11-29 (session) | `implementation-report.md` §6.3 | Spot-checks; not re-executed this Step 7 (non-destructive policy; avoid creating/deleting user data) |
-| Must-fix remediation tests | 2026-11-29 | `review.md` §2 | CR-01/SEC-01 + SEC-02 fixed; API 7/7; domain 21/21; DB untouched |
+| `LIVE_PASS` this-and-future delete (Vite `:5173` → API `:3000` → SQLite → worker) | 2026-11-29T21:46–21:47+05:30 | `05-implementation-report.md` §6.4 | FR-24/41; no DB wipe; after-delete only selected earlier occurrence; worker did not rematerialize |
+| Unit gates (typecheck/build/tests) + health/SPA | 2026-11-29T21:51+05:30 | `05-implementation-report.md` §6.1 | Then: 21 domain + 2 API + 16 web = 39; API suite grew to 7 after Step 6 remediation |
+| Auth login smoke / SPA sign-in / worker materialize / notifications badge | 2026-11-29 (session) | `05-implementation-report.md` §6.3 | Spot-checks; not re-executed this Step 7 (non-destructive policy; avoid creating/deleting user data) |
+| Must-fix remediation tests | 2026-11-29 | `06-review.md` §2 | CR-01/SEC-01 + SEC-02 fixed; API 7/7; domain 21/21; DB untouched |
 | Deferred runtime matrix | 2026-11-29 | `docs/deferred-runtime-tests.md` | Auth/tasks/SSE/worker/Compose still outside unit script |
 | Perf WU-22 deferred | 2026-11-29 | `docs/perf-validation-deferred.md` | p95 ≤2 s / sync ≤5 s not measured; doc still Postgres-oriented (CR-05) |
 
@@ -227,7 +227,7 @@ Prior evidence reused: implementation-report `LIVE_PASS` (this-and-future delete
 
 | Action | Status |
 | --- | --- |
-| Write `verify-report.md` to disk | **Done** (human-approved write to repository root) |
+| Write `07-verify-report.md` to disk | **Done** (human-approved write to repository root) |
 | `git commit` | **Forbidden** until explicit human request |
 | `git push` | **Forbidden** until explicit human request |
 | Step 8 PR Using Agentic SDLC | **Not started** — requires explicit human go-ahead after Verify approval |
@@ -240,4 +240,4 @@ Prior evidence reused: implementation-report `LIVE_PASS` (this-and-future delete
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Step 7 verification executed under Path-1; feasible gates re-run (typecheck; 44 unit tests; health + SPA smoke); AC/FR/NFR/AD-16/review disposition drafted; `.data` preserved; no commit/push/Step 8. |
-| 2026-11-30 | Human approved; `verify-report.md` saved to repository root. No commit, push, or Step 8. |
+| 2026-11-30 | Human approved; `07-verify-report.md` saved to repository root. No commit, push, or Step 8. |

@@ -8,12 +8,12 @@
 | Review date | 2026-11-29 |
 | Approval date | 2026-11-29 |
 | Approved by | Human reviewer |
-| Baselines | Approved `requirements.md` (R1–R14); approved `architecture.md` (V1–V13) |
+| Baselines | Approved `01-requirements.md` (R1–R14); approved `02-architecture.md` (V1–V13) |
 | Reviewer role | Technical Design Reviewer (`03-design-reviewer`) |
 | Verdict | Conditional Pass — retain; DR-01–DR-08 must be resolved in Step 4 before implementation |
-| Next phase | Implementation Planning (`impl-plan.md`) — not started |
+| Next phase | Implementation Planning (`04-impl-plan.md`) — not started |
 
-This document critiques design readiness against the approved baselines. It does not rewrite `requirements.md` or `architecture.md`.
+This document critiques design readiness against the approved baselines. It does not rewrite `01-requirements.md` or `02-architecture.md`.
 
 ---
 
@@ -43,7 +43,7 @@ This document critiques design readiness against the approved baselines. It does
 
 - Writing application code or OpenAPI files
 - Rewriting approved baselines
-- Step 4 work breakdown (`impl-plan.md`)
+- Step 4 work breakdown (`04-impl-plan.md`)
 - Commit / push
 
 ---
@@ -62,7 +62,7 @@ This document critiques design readiness against the approved baselines. It does
 | Query/dashboard/Monday/defaults (R6–R12) | Aligned | architecture §6.2, §6.4, §6.9, §8.3 |
 | Open conflicts / inferences | None recorded in requirements §9 |
 
-No baseline defect found that requires changing `requirements.md` or `architecture.md` before Step 4.
+No baseline defect found that requires changing `01-requirements.md` or `02-architecture.md` before Step 4.
 
 ---
 
@@ -150,7 +150,7 @@ Resolution phase legend:
 | Phase | Meaning |
 | --- | --- |
 | Step 4 (required before impl) | Must be closed in Implementation Planning with a recorded decision before Step 5 coding |
-| Step 4 | Address in `impl-plan.md` / detailed design during planning |
+| Step 4 | Address in `04-impl-plan.md` / detailed design during planning |
 | Step 5 | Resolve during implementation against the Step 4 plan |
 | Step 7 | Verify / evidence during verification |
 | Track | Informational; no separate close action beyond awareness |
@@ -270,14 +270,14 @@ AC mapping remains as in requirements §8 and architecture §13.4. No AC is unco
 | --- | --- |
 | Prior proposal | Chat Step 3 design-review proposal |
 | Human decision | Approve with minor edits — Conditional Pass; track all 25 findings with resolution phases; DR-01–DR-08 required in Step 4 before implementation |
-| Document | `design-review.md` (this file) |
-| Baselines | `requirements.md` and `architecture.md` preserved — not modified |
+| Document | `03-design-review.md` (this file) |
+| Baselines | `01-requirements.md` and `02-architecture.md` preserved — not modified |
 | Step 4 | Not started — awaits explicit human instruction |
 | Git | No commit or push from this step |
 
 | Gate | Status |
 | --- | --- |
-| Write `design-review.md` | Done on approval |
+| Write `03-design-review.md` | Done on approval |
 | Preserve baselines | In force |
 | Resolve DR-01–DR-08 in Step 4 before Step 5 | Required |
 | Start Step 4 | Blocked until human instructs |

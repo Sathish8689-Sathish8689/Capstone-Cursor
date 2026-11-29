@@ -57,27 +57,27 @@ A responsive web Task Management Application where an authenticated user creates
 | Objective | Evidence in this repo |
 | --- | --- |
 | Apply an eight-step Agentic SDLC on Cursor | Commands under `.cursor/commands/sdlc-0*.md`, skills, agents, and root deliverables |
-| Preserve approved baselines under HITL | [`requirements.md`](requirements.md), [`architecture.md`](architecture.md); hook `guard-baselines.ps1` |
+| Preserve approved baselines under HITL | [`01-requirements.md`](01-requirements.md), [`02-architecture.md`](02-architecture.md); hook `guard-baselines.ps1` |
 | Deliver a runnable Path-1 local stack | Node.js + SQLite file; Compose optional |
-| Review, verify, and open a PR with SDLC evidence | [`review.md`](review.md), [`verify-report.md`](verify-report.md), [PR #1](https://github.com/Sathish8689-Sathish8689/Capstone-Cursor/pull/1) |
+| Review, verify, and open a PR with SDLC evidence | [`06-review.md`](06-review.md), [`07-verify-report.md`](07-verify-report.md), [PR #1](https://github.com/Sathish8689-Sathish8689/Capstone-Cursor/pull/1) |
 | Add centralized orchestration without rewriting history | Timeline B artifacts under `.cursor-template/docs/work/active/sdlc-pipeline/` |
 
 ### 1.3 Approved baselines (do not rewrite casually)
 
 | Artifact | Step | Status |
 | --- | --- | --- |
-| [`requirements.md`](requirements.md) | 1 | Approved (R1–R14) |
-| [`architecture.md`](architecture.md) | 2 | Approved (includes AD-16 SQLite) |
-| [`design-review.md`](design-review.md) | 3 | Approved — Conditional Pass |
-| [`impl-plan.md`](impl-plan.md) | 4 | Approved (DR-01–DR-08 closed at plan level) |
+| [`01-requirements.md`](01-requirements.md) | 1 | Approved (R1–R14) |
+| [`02-architecture.md`](02-architecture.md) | 2 | Approved (includes AD-16 SQLite) |
+| [`03-design-review.md`](03-design-review.md) | 3 | Approved — Conditional Pass |
+| [`04-impl-plan.md`](04-impl-plan.md) | 4 | Approved (DR-01–DR-08 closed at plan level) |
 
-Baseline edits to `requirements.md` / `architecture.md` require naming the file in the same turn as human approval and the one-shot marker `.cursor/approvals/baseline-write.ok` (see hooks below).
+Baseline edits to `01-requirements.md` / `02-architecture.md` require naming the file in the same turn as human approval and the one-shot marker `.cursor/approvals/baseline-write.ok` (see hooks below).
 
 ---
 
 ## 2. Business requirements and application features
 
-Source: approved [`requirements.md`](requirements.md).
+Source: approved [`01-requirements.md`](01-requirements.md).
 
 | Catalog | Count / range |
 | --- | --- |
@@ -105,13 +105,13 @@ As a user, I want to create, view, edit, delete, organize, prioritize, schedule,
 
 ### 2.3 Out of scope (initial release)
 
-Sharing/collaboration, attachments, comments, external calendars, product (non-auth) email / SMS / push, native mobile/desktop, full offline, data export, multi-category tasks, nested subtask trees beyond one level, roles beyond the standard user — see `requirements.md` §4.2.
+Sharing/collaboration, attachments, comments, external calendars, product (non-auth) email / SMS / push, native mobile/desktop, full offline, data export, multi-category tasks, nested subtask trees beyond one level, roles beyond the standard user — see `01-requirements.md` §4.2.
 
 ---
 
 ## 3. Technology stack and system architecture
 
-Source: approved [`architecture.md`](architecture.md) (AD-16 SQLite supersedes AD-02 PostgreSQL).
+Source: approved [`02-architecture.md`](02-architecture.md) (AD-16 SQLite supersedes AD-02 PostgreSQL).
 
 ### 3.1 Stack
 
@@ -193,7 +193,7 @@ flowchart TB
 | AD-14 | Version all mutable aggregates |
 | AD-15 | Production encryption checklist (at-rest) |
 
-Full diagrams and AD table: [`architecture.md`](architecture.md).
+Full diagrams and AD table: [`02-architecture.md`](02-architecture.md).
 
 ---
 
@@ -203,13 +203,14 @@ Full diagrams and AD table: [`architecture.md`](architecture.md).
 Capstone-Cursor/
 ├── AGENTS.md                          # Capstone + orchestrator operating rules
 ├── README.md                          # This file
-├── requirements.md                    # Step 1 baseline
-├── architecture.md                    # Step 2 baseline
-├── design-review.md                   # Step 3
-├── impl-plan.md                       # Step 4
-├── implementation-report.md           # Step 5 summary
-├── review.md                          # Step 6
-├── verify-report.md                   # Step 7
+├── 01-requirements.md                    # Step 1 baseline
+├── 02-architecture.md                    # Step 2 baseline
+├── 03-design-review.md                   # Step 3
+├── 04-impl-plan.md                       # Step 4
+├── 05-implementation-report.md           # Step 5 summary
+├── 06-review.md                          # Step 6
+├── 07-verify-report.md                   # Step 7
+├── 08-pr-evidence.md                    # Step 8 index → nested pr-evidence (canonical)
 ├── package.json                       # npm workspaces root
 ├── docker-compose.yml                 # Optional full stack
 ├── .env.example                       # Env template (copy to .env)
@@ -256,14 +257,14 @@ Capstone-Cursor/
 | Step | Name | Command | Skill | Agent(s) | Primary artifact |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Orchestrator | `/sdlc-orchestrate` | [`00-sdlc-orchestrator`](.cursor/skills/00-sdlc-orchestrator/SKILL.md) | [`00-sdlc-orchestrator`](.cursor/agents/00-sdlc-orchestrator.md) | `PIPELINE_STATE.md` |
-| 1 | Requirements | `/sdlc-01-requirements` | `01-sdlc-requirements` | `01-ba-requirements` | [`requirements.md`](requirements.md) |
-| 2 | Architecture | `/sdlc-02-architecture` | `02-sdlc-architecture` | `02-solution-architect` | [`architecture.md`](architecture.md) |
-| 3 | Design Review | `/sdlc-03-design-review` | `03-sdlc-design-review` | `03-design-reviewer` | [`design-review.md`](design-review.md) |
-| 4 | Impl Planning | `/sdlc-04-impl-planning` | `04-sdlc-impl-planning` | `04-impl-planner` | [`impl-plan.md`](impl-plan.md) |
-| 5 | Implementation | `/sdlc-05-implementation` | `05-sdlc-implementation` | `05-fullstack-implementer` | App code + [`implementation-report.md`](implementation-report.md) |
-| 6 | Review | `/sdlc-06-review` | `06-sdlc-review` | `06-code-reviewer`, `06-security-auditor` | [`review.md`](review.md) |
-| 7 | Verify | `/sdlc-07-verify` | `07-sdlc-verify` | `07-verifier` | [`verify-report.md`](verify-report.md) |
-| 8 | PR | `/sdlc-08-pr` | `08-sdlc-pr` | `08-pr-agent` | PR + [`pr-evidence.md`](.cursor-template/docs/work/active/step8-pr/pr-evidence.md) |
+| 1 | Requirements | `/sdlc-01-requirements` | `01-sdlc-requirements` | `01-ba-requirements` | [`01-requirements.md`](01-requirements.md) |
+| 2 | Architecture | `/sdlc-02-architecture` | `02-sdlc-architecture` | `02-solution-architect` | [`02-architecture.md`](02-architecture.md) |
+| 3 | Design Review | `/sdlc-03-design-review` | `03-sdlc-design-review` | `03-design-reviewer` | [`03-design-review.md`](03-design-review.md) |
+| 4 | Impl Planning | `/sdlc-04-impl-planning` | `04-sdlc-impl-planning` | `04-impl-planner` | [`04-impl-plan.md`](04-impl-plan.md) |
+| 5 | Implementation | `/sdlc-05-implementation` | `05-sdlc-implementation` | `05-fullstack-implementer` | App code + [`05-implementation-report.md`](05-implementation-report.md) |
+| 6 | Review | `/sdlc-06-review` | `06-sdlc-review` | `06-code-reviewer`, `06-security-auditor` | [`06-review.md`](06-review.md) |
+| 7 | Verify | `/sdlc-07-verify` | `07-sdlc-verify` | `07-verifier` | [`07-verify-report.md`](07-verify-report.md) |
+| 8 | PR | `/sdlc-08-pr` | `08-sdlc-pr` | `08-pr-agent` | PR #1 + [`08-pr-evidence.md`](08-pr-evidence.md) (canonical: [`.cursor-template/docs/work/active/step8-pr/pr-evidence.md`](.cursor-template/docs/work/active/step8-pr/pr-evidence.md)) |
 
 ### 5.2 Cross-cutting rules
 
@@ -279,7 +280,7 @@ Configured in [`.cursor/hooks.json`](.cursor/hooks.json):
 
 | Event | Script | Behavior |
 | --- | --- | --- |
-| `preToolUse` (edit tools) | [`.cursor/hooks/guard-baselines.ps1`](.cursor/hooks/guard-baselines.ps1) | Deny edits to `requirements.md` / `architecture.md` unless `.cursor/approvals/baseline-write.ok` exists (consumed on allow) |
+| `preToolUse` (edit tools) | [`.cursor/hooks/guard-baselines.ps1`](.cursor/hooks/guard-baselines.ps1) | Deny edits to `01-requirements.md` / `02-architecture.md` **and** legacy `requirements.md` / `architecture.md` unless `.cursor/approvals/baseline-write.ok` exists (consumed on allow) |
 | `beforeShellExecution` | [`.cursor/hooks/guard-shell.ps1`](.cursor/hooks/guard-shell.ps1) | Ask before `git push`, force-push, and `git reset --hard` |
 | `stop` | [`.cursor/hooks/step-exit-checklist.ps1`](.cursor/hooks/step-exit-checklist.ps1) | Audit-only write to `.cursor/hooks/last-stop.json` |
 
@@ -309,7 +310,7 @@ flowchart LR
 | Agent / command / skill | `01-ba-requirements` · `/sdlc-01-requirements` · `01-sdlc-requirements` |
 | Activities | Conflict reconciliation; scope in/out; appearance and auth-email alignment |
 | Approval gate | Human approved requirements (R1–R14) |
-| Deliverable | [`requirements.md`](requirements.md) |
+| Deliverable | [`01-requirements.md`](01-requirements.md) |
 | Completion evidence | Status Approved in deliverable header; pipeline `skipped_reuse` |
 
 ### Step 2 — Architecture
@@ -317,11 +318,11 @@ flowchart LR
 | Item | Detail |
 | --- | --- |
 | Objective | Stack, containers, security, data flow, deployment, AD log |
-| Inputs | Approved `requirements.md` |
+| Inputs | Approved `01-requirements.md` |
 | Agent / command / skill | `02-solution-architect` · `/sdlc-02-architecture` · `02-sdlc-architecture` |
 | Activities | NestJS + React design; later AD-16 PostgreSQL → SQLite |
 | Approval gate | Human approved architecture (incl. AD-16) |
-| Deliverable | [`architecture.md`](architecture.md) |
+| Deliverable | [`02-architecture.md`](02-architecture.md) |
 | Completion evidence | Approved header; AD-16 / §18; pipeline `skipped_reuse` |
 
 ### Step 3 — Design Review
@@ -329,11 +330,11 @@ flowchart LR
 | Item | Detail |
 | --- | --- |
 | Objective | Review API/UI/domain gaps against baselines without rewriting them |
-| Inputs | `requirements.md`, `architecture.md` |
+| Inputs | `01-requirements.md`, `02-architecture.md` |
 | Agent / command / skill | `03-design-reviewer` · `/sdlc-03-design-review` · `03-sdlc-design-review` |
 | Activities | 25 findings; DR-01–DR-08 gates for planning |
 | Approval gate | Conditional Pass; blockers for impl deferred into Step 4 |
-| Deliverable | [`design-review.md`](design-review.md) |
+| Deliverable | [`03-design-review.md`](03-design-review.md) |
 | Completion evidence | Approved — Conditional Pass; pipeline `skipped_reuse` |
 
 ### Step 4 — Implementation Planning
@@ -344,8 +345,8 @@ flowchart LR
 | Inputs | Design review Conditional Pass; baselines |
 | Agent / command / skill | `04-impl-planner` · `/sdlc-04-impl-planning` · `04-sdlc-impl-planning` |
 | Activities | WU-00–WU-23; DR-01–DR-08 closed at plan level |
-| Approval gate | Human approved `impl-plan.md` |
-| Deliverable | [`impl-plan.md`](impl-plan.md) |
+| Approval gate | Human approved `04-impl-plan.md` |
+| Deliverable | [`04-impl-plan.md`](04-impl-plan.md) |
 | Completion evidence | Approval §; pipeline `skipped_reuse` |
 
 ### Step 5 — Implementation
@@ -353,11 +354,11 @@ flowchart LR
 | Item | Detail |
 | --- | --- |
 | Objective | Implement Path-1 app per plan and AD-16 |
-| Inputs | Approved `impl-plan.md` |
+| Inputs | Approved `04-impl-plan.md` |
 | Agent / command / skill | `05-fullstack-implementer` · `/sdlc-05-implementation` · `05-sdlc-implementation` |
 | Activities | Monorepo scaffold; schema; WU-03–15 API/worker; WU-16–20 SPA; deferred harness docs |
 | Approval gate | Conditional approval for Path-1 (Compose/SMTP/MinIO/E2E deferred) |
-| Deliverables | `apps/*`, `packages/*`, [`implementation-report.md`](implementation-report.md), [`docs/`](docs/) |
+| Deliverables | `apps/*`, `packages/*`, [`05-implementation-report.md`](05-implementation-report.md), [`docs/`](docs/) |
 | Session evidence | `wu-01-compose-scaffold`, `wu-02-schema-migrations`, `wu-03-15-backend`, `step5-acceleration` under `.cursor-template/docs/work/active/` |
 | Completion evidence | Pipeline Step 5 `complete` |
 
@@ -370,7 +371,7 @@ flowchart LR
 | Agents / command / skill | `06-code-reviewer`, `06-security-auditor` · `/sdlc-06-review` · `06-sdlc-review` |
 | Activities | Must-fix identified then remediated (CR-01/SEC-01 session activity; SEC-02 ConsoleMailer) |
 | Approval gate | Pass with remaining should-fix / nice-to-have |
-| Deliverable | [`review.md`](review.md) |
+| Deliverable | [`06-review.md`](06-review.md) |
 | Session evidence | [`.cursor-template/docs/work/active/step6-code-review/SESSION_STATE.md`](.cursor-template/docs/work/active/step6-code-review/SESSION_STATE.md) (historical gate text stale — see RECONCILE) |
 | Completion evidence | Must-fix FIXED; pipeline Step 6 `complete` |
 
@@ -379,11 +380,11 @@ flowchart LR
 | Item | Detail |
 | --- | --- |
 | Objective | Feasible Path-1 gates vs AC/FR/NFR |
-| Inputs | `review.md` with must-fix closed; implementation |
+| Inputs | `06-review.md` with must-fix closed; implementation |
 | Agent / command / skill | `07-verifier` · `/sdlc-07-verify` · `07-sdlc-verify` |
 | Activities | typecheck; **44** unit tests; health + SPA smoke; AC matrix PARTIAL/BLOCKED where deferred |
-| Approval gate | Human approved `verify-report.md` write |
-| Deliverable | [`verify-report.md`](verify-report.md) — **Conditional PASS (Path-1)** |
+| Approval gate | Human approved `07-verify-report.md` write |
+| Deliverable | [`07-verify-report.md`](07-verify-report.md) — **Conditional PASS (Path-1)** |
 | Session evidence | [`.cursor-template/docs/work/active/step7-verify/SESSION_STATE.md`](.cursor-template/docs/work/active/step7-verify/SESSION_STATE.md); commit `2782146` |
 | Completion evidence | Status **Approved**; pipeline Step 7 `complete` |
 
@@ -396,7 +397,7 @@ flowchart LR
 | Agent / command / skill | `08-pr-agent` · `/sdlc-08-pr` · `08-sdlc-pr` |
 | Activities | Draft PR package; create via **human GitHub UI** (`gh` unavailable to agent at create time) |
 | Approval gate | Explicit human approval; **merge not requested** |
-| Deliverables | [PR #1](https://github.com/Sathish8689-Sathish8689/Capstone-Cursor/pull/1); [`pr-evidence.md`](.cursor-template/docs/work/active/step8-pr/pr-evidence.md) |
+| Deliverables | [PR #1](https://github.com/Sathish8689-Sathish8689/Capstone-Cursor/pull/1); [`08-pr-evidence.md`](08-pr-evidence.md) → canonical [`.cursor-template/docs/work/active/step8-pr/pr-evidence.md`](.cursor-template/docs/work/active/step8-pr/pr-evidence.md) |
 | Completion evidence | Step 8 **status** = `complete` (step row in `PIPELINE_STATE.md`). Global pipeline **current step** = `done_pr_open` (not a Step 8 status value). Merge = `not_requested`. |
 
 ---
@@ -454,11 +455,11 @@ flowchart TB
 | 1 | — |
 | 2 | Step 1 artifact exists and Approved |
 | 3 | Steps 1–2 approved; do not rewrite baselines |
-| 4 | `design-review.md` Conditional Pass or better |
-| 5 | `impl-plan.md` Approved; DR-01–DR-08 resolved at plan level |
+| 4 | `03-design-review.md` Conditional Pass or better |
+| 5 | `04-impl-plan.md` Approved; DR-01–DR-08 resolved at plan level |
 | 6 | Implementation evidence present |
-| 7 | `review.md` present; must-fix closed |
-| 8 | `verify-report.md` Approved |
+| 7 | `06-review.md` present; must-fix closed |
+| 8 | `07-verify-report.md` Approved |
 
 ### 7.4 HITL gates
 
@@ -633,17 +634,17 @@ Do not wipe `.data/` unless you intentionally reset local data. Step 7 verificat
 | SSE | Code present; multi-client live harness deferred |
 | Worker | Required for recurrence materialize and reminder/overdue jobs |
 
-Prior live evidence (this-and-future delete) is recorded in [`implementation-report.md`](implementation-report.md); Step 7 reused non-destructive evidence rather than mutating preserved DB rows.
+Prior live evidence (this-and-future delete) is recorded in [`05-implementation-report.md`](05-implementation-report.md); Step 7 reused non-destructive evidence rather than mutating preserved DB rows.
 
 ---
 
 ## 11. Testing and verification results
 
-Figures in this section are from **recorded evidence** (`verify-report.md`, `DRY_RUN.md`). They were **not** re-executed for this README update.
+Figures in this section are from **recorded evidence** (`07-verify-report.md`, `DRY_RUN.md`). They were **not** re-executed for this README update.
 
 ### 11.1 Application unit tests — 44/44 (Step 7)
 
-Recorded in [`verify-report.md`](verify-report.md) (2026-11-29 run; report approved 2026-11-30). **Not rerun** during orchestration validation or for this README.
+Recorded in [`07-verify-report.md`](07-verify-report.md) (2026-11-29 run; report approved 2026-11-30). **Not rerun** during orchestration validation or for this README.
 
 | Suite | Command | Pass | Fail |
 | --- | --- | --- | --- |
@@ -729,7 +730,7 @@ PR metadata below is from **recorded evidence** in [`pr-evidence.md`](.cursor-te
 | Worker not materializing recurrence | Worker not running or different DB file | Start `npm run start:worker`; same `SQLITE_PATH` as API |
 | Password reset email “missing” | Path-1 ConsoleMailer | Read API console output; SMTP/Mailpit only with Compose |
 | Profile upload issues | Expecting MinIO on Path-1 | Files go to `.data/uploads` locally |
-| Cannot edit `requirements.md` / `architecture.md` | Baseline hook | Human approval + create `.cursor/approvals/baseline-write.ok` for one-shot allow |
+| Cannot edit `01-requirements.md` / `02-architecture.md` | Baseline hook | Human approval + create `.cursor/approvals/baseline-write.ok` for one-shot allow |
 | Agent wants to re-run Steps 1–8 | Resume without reading state | Run `/sdlc-orchestrate status` first; completed steps are reuse-only |
 | `git push` prompts / blocked in Cursor | `guard-shell.ps1` ask policy | Expected HITL; push only when you explicitly intend it |
 | Orchestration “22/22” vs app tests | Different validations | 22/22 = pipeline config; 44/44 = unit tests in Verify |
@@ -740,7 +741,7 @@ PR metadata below is from **recorded evidence** in [`pr-evidence.md`](.cursor-te
 
 ### 14.1 Path-1 / deferred verification
 
-See [`docs/deferred-runtime-tests.md`](docs/deferred-runtime-tests.md), [`docs/perf-validation-deferred.md`](docs/perf-validation-deferred.md), and [`verify-report.md`](verify-report.md) §10.
+See [`docs/deferred-runtime-tests.md`](docs/deferred-runtime-tests.md), [`docs/perf-validation-deferred.md`](docs/perf-validation-deferred.md), and [`07-verify-report.md`](07-verify-report.md) §10.
 
 | Area | Status |
 | --- | --- |
@@ -756,7 +757,7 @@ See [`docs/deferred-runtime-tests.md`](docs/deferred-runtime-tests.md), [`docs/p
 
 ### 14.2 Open review findings
 
-Must-fix **closed**. Still **open** in [`review.md`](review.md):
+Must-fix **closed**. Still **open** in [`06-review.md`](06-review.md):
 
 | Bucket | IDs |
 | --- | --- |
@@ -788,13 +789,13 @@ Use this as a **human-supervised** playbook. Adapt names; keep HITL.
 
 ```text
 1. /sdlc-orchestrate status          → see empty/seeded state
-2. /sdlc-01-requirements             → propose requirements.md → human approves → write
+2. /sdlc-01-requirements             → propose 01-requirements.md → human approves → write
 3. /sdlc-orchestrate next|resume     → only after approval
 4. /sdlc-02-architecture             → same propose/approve/write pattern
 5. Continue Steps 3–4 similarly
 6. /sdlc-05-implementation           → code against approved plan
 7. /sdlc-06-review                   → fix must-fix before Verify
-8. /sdlc-07-verify                   → record verify-report.md; human Approves
+8. /sdlc-07-verify                   → record 07-verify-report.md; human Approves
 9. /sdlc-08-pr                       → draft PR; human approves push/create; merge only if asked
 ```
 
@@ -841,14 +842,15 @@ On a repo that already finished Steps 1–8:
 
 | Deliverable | Link |
 | --- | --- |
-| Requirements | [`requirements.md`](requirements.md) |
-| Architecture | [`architecture.md`](architecture.md) |
-| Design review | [`design-review.md`](design-review.md) |
-| Implementation plan | [`impl-plan.md`](impl-plan.md) |
-| Implementation report | [`implementation-report.md`](implementation-report.md) |
-| Code review | [`review.md`](review.md) |
-| Verify report | [`verify-report.md`](verify-report.md) |
-| PR evidence | [`.cursor-template/docs/work/active/step8-pr/pr-evidence.md`](.cursor-template/docs/work/active/step8-pr/pr-evidence.md) |
+| Requirements | [`01-requirements.md`](01-requirements.md) |
+| Architecture | [`02-architecture.md`](02-architecture.md) |
+| Design review | [`03-design-review.md`](03-design-review.md) |
+| Implementation plan | [`04-impl-plan.md`](04-impl-plan.md) |
+| Implementation report | [`05-implementation-report.md`](05-implementation-report.md) |
+| Code review | [`06-review.md`](06-review.md) |
+| Verify report | [`07-verify-report.md`](07-verify-report.md) |
+| PR evidence (root index) | [`08-pr-evidence.md`](08-pr-evidence.md) |
+| PR evidence (canonical) | [`.cursor-template/docs/work/active/step8-pr/pr-evidence.md`](.cursor-template/docs/work/active/step8-pr/pr-evidence.md) |
 | PR #1 | https://github.com/Sathish8689-Sathish8689/Capstone-Cursor/pull/1 |
 | Pipeline state | [`.cursor-template/docs/work/active/sdlc-pipeline/PIPELINE_STATE.md`](.cursor-template/docs/work/active/sdlc-pipeline/PIPELINE_STATE.md) |
 | Reconcile index | [`.cursor-template/docs/work/active/sdlc-pipeline/RECONCILE.md`](.cursor-template/docs/work/active/sdlc-pipeline/RECONCILE.md) |
@@ -890,7 +892,7 @@ Preserved from the prior README for quick scanning:
 | WU-21 WCAG / responsive checklist | Checklist at `apps/web/A11Y_CHECKLIST.md` (manual audit deferred) |
 | WU-22 Perf validation | Deferred — `docs/perf-validation-deferred.md` |
 | WU-23 Deploy encryption checklist | Done — `docs/deploy-encryption-checklist.md` |
-| Step 5 overall | Conditionally approved — see `implementation-report.md` |
+| Step 5 overall | Conditionally approved — see `05-implementation-report.md` |
 | Steps 6–8 | Complete per `PIPELINE_STATE.md` (PR open, not merged) |
 
 ---
